@@ -133,6 +133,22 @@ REGISTER_TEST(GCodeTest, Line_numbers_and_checksums) {
     TEST_ASSERT_EQUAL_INT(10, gp.get_line_number());
     TEST_ASSERT_TRUE(gcodes.empty());
 
+    // test illegal N
+    gcodes.clear();
+    ok= gp.parse("N", gcodes);
+    TEST_ASSERT_FALSE(ok);
+    TEST_ASSERT_TRUE(gcodes.empty());
+
+    gcodes.clear();
+    ok= gp.parse("N  ", gcodes);
+    TEST_ASSERT_FALSE(ok);
+    TEST_ASSERT_TRUE(gcodes.empty());
+
+    gcodes.clear();
+    ok= gp.parse("N  G1", gcodes);
+    TEST_ASSERT_FALSE(ok);
+    TEST_ASSERT_TRUE(gcodes.empty());
+
     // test alternate reset syntax
     gcodes.clear();
     ok= gp.parse("N0 M110 N0*125", gcodes);
