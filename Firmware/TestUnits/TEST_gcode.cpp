@@ -12,7 +12,7 @@ REGISTER_TEST(GCodeTest,basic)
     GCodeProcessor gp;
     GCodeProcessor::GCodes_t gca;
 
-    const char *g1("G32 X1.2 Y-2.3");
+    const char *g1("G32 X1.2 Y-2.3 Z+0.2");
     bool ok= gp.parse(g1, gca);
     TEST_ASSERT_TRUE(ok);
     TEST_ASSERT_EQUAL_INT(1, gca.size());
@@ -21,12 +21,13 @@ REGISTER_TEST(GCodeTest,basic)
     TEST_ASSERT_TRUE(!gc1.has_m());
     TEST_ASSERT_EQUAL_INT(32, gc1.get_code());
     TEST_ASSERT_EQUAL_INT(0, gc1.get_subcode());
-    TEST_ASSERT_EQUAL_INT(2, gc1.get_num_args());
+    TEST_ASSERT_EQUAL_INT(3, gc1.get_num_args());
     TEST_ASSERT_TRUE(gc1.has_arg('X'));
     TEST_ASSERT_TRUE(gc1.has_arg('Y'));
-    TEST_ASSERT_TRUE(!gc1.has_arg('Z'));
+    TEST_ASSERT_TRUE(gc1.has_arg('Z'));
     TEST_ASSERT_EQUAL_FLOAT(1.2, gc1.get_arg('X'));
     TEST_ASSERT_EQUAL_FLOAT(-2.3, gc1.get_arg('Y'));
+    TEST_ASSERT_EQUAL_FLOAT(0.2, gc1.get_arg('Z'));
 }
 
 GCode gc2;
@@ -263,7 +264,7 @@ REGISTER_TEST(GCodeTest, gcode_float_edge_cases) {
 
 REGISTER_TEST(GCodeTest, nist_float) {
     char *np= 0;
-    const char *p= "1.2345 -54.321 1e10 0x11.23";
+    const char *p= "1.2345 -54.321 1e10 0x11.23 +23.456";
     float f = parse_float(p, &np);
     TEST_ASSERT_EQUAL_FLOAT(1.2345, f);
     TEST_ASSERT_TRUE(np == &p[6]);
@@ -287,6 +288,11 @@ REGISTER_TEST(GCodeTest, nist_float) {
     f = parse_float(t, &np);
     TEST_ASSERT_EQUAL_FLOAT(11.23, f);
     TEST_ASSERT_TRUE(np == &p[27]);
+
+    t= &p[27];
+    f = parse_float(t, &np);
+    TEST_ASSERT_EQUAL_FLOAT(23.456, f);
+    TEST_ASSERT_TRUE(np == &p[35]);
 }
 
 REGISTER_TEST(GCodeTest, nist_float_limits) {

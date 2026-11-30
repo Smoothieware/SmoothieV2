@@ -180,7 +180,7 @@ bool GCodeProcessor::parse(const char *line, GCodes_t& gcodes)
         }
 
         // process the parameter word
-        if(!isdigit(*p) && *p != '-' && *p != '.') {
+        if(!isdigit(*p) && *p != '-' && *p != '+' && *p != '.') {
             // this is an error
             gc.set_error("Illegal parameter word");
             gcodes.push_back(gc);
