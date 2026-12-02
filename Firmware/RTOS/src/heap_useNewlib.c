@@ -93,6 +93,8 @@ void * sbrk(int incr)
 			extern void vApplicationMallocFailedHook( void );
 			vApplicationMallocFailedHook();
 		}
+		// the hook returns, so task switching must be resumed before we do
+		xTaskResumeAll();
 #elif 0
 		// If you want to alert debugger or halt...
 		while(1) { __asm("bkpt #0"); }; // Stop in GUI as if at a breakpoint (if debugging, otherwise loop forever)
