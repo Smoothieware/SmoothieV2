@@ -18,6 +18,10 @@
 #define enca_pin_key "enca_pin"
 #define encb_pin_key "encb_pin"
 #define mmpp_key "mmperpulse"
+#define ppp_key "percentperpulse"
+#define spp_key "speedperpulse"
+#define min_speed_key "minspeed"
+#define max_speed_key "maxspeed"
 
 REGISTER_MODULE(MPG, MPG::create)
 
@@ -32,24 +36,28 @@ bool MPG::create(ConfigReader& cr)
     }
 
     int cnt = 0;
+    bool have_shared = false;
+    bool have_axis = false;
     for(auto& i : ssmap) {
         // foreach mpg
         std::string name = i.first;
         auto& m = i.second;
         if(cr.get_bool(m, enable_key, false)) {
+            // feedrate and spindle MPGs can be used with either, but shared and axis MPGs cannot be mixed
+            bool is_axis = (name != "shared" && name != "feedrate" && name != "spindle");
+            if((name == "shared" && have_axis) || (is_axis && have_shared)) {
+                printf("ERROR: Cannot mix shared and axis MPGs\n");
+                continue;
+            }
+
             MPG *t = new MPG(name.c_str());
             if(t->configure(cr, m, name)) {
                 ++cnt;
+                if(name == "shared") have_shared = true;
+                if(is_axis) have_axis = true;
             } else {
                 printf("WARNING: failed to configure MPG %s\n", name.c_str());
                 delete t;
-            }
-            if(name == "shared") {
-                if(cnt > 1) {
-                    printf("ERROR: Cannot mix shared and axis MPGs\n");
-                    delete t;
-                }
-                break;
             }
         }
     }
@@ -63,16 +71,40 @@ MPG::MPG(const char *name) : Module("mpg", name)
 }
 
 // configure each instance of MPG, one instance per axis under control,
-// unless shared in which case there can only be one
+// unless shared in which case there can only be one,
+// plus optionally one instance for the feedrate and one for the spindle speed
 bool MPG::configure(ConfigReader& cr, ConfigReader::section_map_t& m, const std::string& name)
 {
-    // foreach axis, name needs to be x,y,z,a,b,c or shared
+    // foreach axis, name needs to be x,y,z,a,b,c or shared, feedrate or spindle
     // check it is a valid axis designation
     if(name == "shared") {
         shared = true;
-        axis = -1; // no axis selected
+        target = NO_TARGET; // nothing selected
+    } else if(name == "feedrate") {
+        shared = false;
+        target = FEEDRATE_TARGET;
+
+        percent_per_pulse = cr.get_float(m, ppp_key, 1.0F);
+        if(percent_per_pulse <= 0) {
+            printf("ERROR: configure-mpg %s: percent per pulse must be > 0\n", name.c_str());
+            return false;
+        }
+        printf("INFO: configure-mpg %s: percent per pulse is set to %1.4f\n", name.c_str(), percent_per_pulse);
+    } else if(name == "spindle") {
+        shared = false;
+        target = SPINDLE_TARGET;
+
+        speed_per_pulse = cr.get_float(m, spp_key, 1.0F);
+        min_speed = cr.get_float(m, min_speed_key, 1.0F);
+        max_speed = cr.get_float(m, max_speed_key, 0.0F);
+        if(speed_per_pulse <= 0) {
+            printf("ERROR: configure-mpg %s: speed per pulse must be > 0\n", name.c_str());
+            return false;
+        }
+        printf("INFO: configure-mpg %s: speed per pulse is set to %1.4f\n", name.c_str(), speed_per_pulse);
     } else {
         shared = false;
+        target = AXIS_TARGET;
         if(name.size() != 1 || name.find_first_of("xyzabc") == name.npos) {
             printf("ERROR: configure-dro: axis %s is not one of xyzabc or shared\n", name.c_str());
             return false;
@@ -131,53 +163,77 @@ bool MPG::configure(ConfigReader& cr, ConfigReader::section_map_t& m, const std:
     return true;
 }
 
-// set the distance to move per pulse via a M922 code
+// returns the letter M922 uses for the current target, 0 if there is none
+char MPG::get_target_letter() const
+{
+    switch(target) {
+        case AXIS_TARGET:
+            if(axis >= X_AXIS && axis <= Z_AXIS) return 'X' + axis;
+            if(axis >= A_AXIS && axis <= C_AXIS) return 'A' + axis - A_AXIS;
+            return 0;
+        case FEEDRATE_TARGET: return 'F';
+        case SPINDLE_TARGET: return 'S';
+        default: return 0;
+    }
+}
+
+// returns the amount to change the current target by per pulse
+float& MPG::get_per_pulse()
+{
+    switch(target) {
+        case FEEDRATE_TARGET: return percent_per_pulse;
+        case SPINDLE_TARGET: return speed_per_pulse;
+        default: return mm_per_pulse;
+    }
+}
+
+// set the amount to change per pulse via a M922 code,
+// the argument is the axis (XYZABC) for a distance in mm, F for the feedrate percentage, or S for the spindle speed
+// when shared, this also selects what the MPG controls
 bool MPG::set_ppmm(GCode& gcode, OutputStream& os)
 {
     char a;
     if(shared) {
         if(gcode.get_num_args() > 1) {
-            os.printf("only one axis can be specified\n");
+            os.printf("only one axis, F or S can be specified\n");
             return false;
         }
 
         if(gcode.get_num_args() == 0) {
-            axis = -1; // disable all axis
+            target = NO_TARGET; // disable all axis
             return true;
         }
 
-        if(gcode.has_arg('X')) { a = 'X'; axis = X_AXIS; }
-        else if(gcode.has_arg('Y')) { a = 'Y'; axis = Y_AXIS; }
-        else if(gcode.has_arg('Z')) { a = 'Z'; axis = Z_AXIS; }
-        else if(gcode.has_arg('A')) { a = 'A'; axis = A_AXIS; }
-        else if(gcode.has_arg('B')) { a = 'B'; axis = B_AXIS; }
-        else if(gcode.has_arg('C')) { a = 'C'; axis = C_AXIS; }
+        if(gcode.has_arg('X')) { a = 'X'; axis = X_AXIS; target = AXIS_TARGET; }
+        else if(gcode.has_arg('Y')) { a = 'Y'; axis = Y_AXIS; target = AXIS_TARGET; }
+        else if(gcode.has_arg('Z')) { a = 'Z'; axis = Z_AXIS; target = AXIS_TARGET; }
+        else if(gcode.has_arg('A')) { a = 'A'; axis = A_AXIS; target = AXIS_TARGET; }
+        else if(gcode.has_arg('B')) { a = 'B'; axis = B_AXIS; target = AXIS_TARGET; }
+        else if(gcode.has_arg('C')) { a = 'C'; axis = C_AXIS; target = AXIS_TARGET; }
+        else if(gcode.has_arg('F')) { a = 'F'; target = FEEDRATE_TARGET; }
+        else if(gcode.has_arg('S')) { a = 'S'; target = SPINDLE_TARGET; }
         else {
-            os.printf("Arg must be one of XYZABC");
+            os.printf("Arg must be one of XYZABCFS");
             return false;
         }
 
-        // reset encoder state for new axis
+        // reset encoder state for new target
         last_count = enc->get_count();
         delta_change.store(0);
 
     } else {
-        if(axis >= X_AXIS && axis <= Z_AXIS) {
-            a = 'X' + axis;
-        } else if(axis >= A_AXIS && axis <= C_AXIS) {
-            a = 'A' + axis - A_AXIS;
-        } else {
-            return false;
-        }
+        a = get_target_letter();
+        if(a == 0) return false;
     }
 
     if(gcode.has_arg(a)) {
-        mm_per_pulse = gcode.get_arg(a); // distance in mm per pulse
-        if(mm_per_pulse <= 0) {
-            os.printf("mm per pulse (%f) for axis %c must be > 0.0\n", mm_per_pulse, a);
-            if(shared) axis = -1; // disable axis as invalid mm per pulse
+        float& per_pulse = get_per_pulse();
+        per_pulse = gcode.get_arg(a); // amount to change per pulse
+        if(per_pulse <= 0) {
+            os.printf("per pulse (%f) for %c must be > 0.0\n", per_pulse, a);
+            if(shared) target = NO_TARGET; // disable as invalid per pulse
         } else {
-            os.printf("mm per pulse for axis %c = %f\n", a, mm_per_pulse);
+            os.printf("per pulse for %c = %f\n", a, per_pulse);
         }
         return true;
     }
@@ -185,15 +241,26 @@ bool MPG::set_ppmm(GCode& gcode, OutputStream& os)
     return false;
 }
 
-// this gets called in command thread to issue the delta_move()
+// this gets called in command thread to apply the accumulated encoder movement to whatever is being controlled
 void MPG::in_command_ctx(bool idle)
 {
-    if(axis == -1) return; // all axis disabled
+    if(target == NO_TARGET) return; // all disabled
 
     // get any accumulated encoder movement
     int32_t d = delta_change.exchange(0);
     if(d == 0) return;
 
+    switch(target) {
+        case AXIS_TARGET: move_axis(d); break;
+        case FEEDRATE_TARGET: change_feedrate(d); break;
+        case SPINDLE_TARGET: change_spindle_speed(d); break;
+        default: break;
+    }
+}
+
+// issue the delta_move()
+void MPG::move_axis(int32_t d)
+{
     int n_motors = Robot::getInstance()->get_number_registered_motors();
     if(axis >= n_motors) return;
 
@@ -207,6 +274,28 @@ void MPG::in_command_ctx(bool idle)
     // always move at the maximum rate for the axis
     float fr = Robot::getInstance()->actuators[axis]->get_max_rate();
     Robot::getInstance()->delta_move(delta, fr, n_motors);
+}
+
+// issue a M220 to change the feedrate override, Robot limits the result to its allowed range
+void MPG::change_feedrate(int32_t d)
+{
+    // Robot holds the override as seconds per minute, M220 sets it as a percentage
+    float percent = 6000.0F / Robot::getInstance()->get_seconds_per_minute();
+    percent += d * percent_per_pulse;
+    THEDISPATCHER->dispatch(nullos, 'M', 220, 'S', percent, 0);
+}
+
+// issue a M3 to change the spindle speed
+void MPG::change_spindle_speed(int32_t d)
+{
+    // M5 sets S to 0, so the spindle is off and must not be turned on by the MPG
+    float speed = Robot::getInstance()->get_s_value();
+    if(speed <= 0) return;
+
+    speed += d * speed_per_pulse;
+    if(speed < min_speed) speed = min_speed;
+    if(max_speed > 0 && speed > max_speed) speed = max_speed;
+    THEDISPATCHER->dispatch(nullos, 'M', 3, 'S', speed, 0);
 }
 
 // interrupt handler
@@ -261,4 +350,20 @@ void MPG::check_encoder()
     # then an axis is enabled by setting the mmperpulse with M922 X0.01
     # it can be disabled with M922 and no arguments
     # otherwise it stays enabled until a different axis is enabled
+    # shared can also control the feedrate override with M922 F1 (percent per pulse, sent as M220),
+    # or the spindle speed with M922 S10 (S value per pulse, sent as M3)
+
+    OR (can be used with either of the above) dedicated wheels for the feedrate override and the spindle speed
+    feedrate.enable = true
+    feedrate.enca_pin = PA5^
+    feedrate.encb_pin = PA6^
+    feedrate.percentperpulse = 1   # optionally set the M220 percentage change per pulse, defaults to 1
+
+    spindle.enable = true
+    spindle.enca_pin = PA7^
+    spindle.encb_pin = PA8^
+    spindle.speedperpulse = 10     # optionally set the S value change per pulse, defaults to 1
+    spindle.minspeed = 100         # optionally set the lowest S value, defaults to 1
+    spindle.maxspeed = 24000       # optionally set the highest S value, defaults to no limit
+    # the spindle wheel only changes the speed while the spindle is on (after M3 S...)
 */
