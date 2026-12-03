@@ -7,8 +7,12 @@
 
 #include "Module.h"
 
+#include <cstdint>
+#include <cstddef>
+
 class Pin;
 class ConfigReader;
+class DisplayBus;
 
 class ST7920  : public Module
 {
@@ -67,12 +71,19 @@ private:
     int drawAFChar(int x, int y, uint8_t c, int color);
 
     void spi_write(uint8_t v);
+    void select(bool flg);
+    bool write_bytes(bool is_data, const uint8_t *data, size_t n);
+    bool write_command(uint8_t cmd) { return write_bytes(false, &cmd, 1); }
+    bool write_line(int line, const uint8_t *bitmap);
     const GFXfont *gfxFont{nullptr};
 
     Pin *clk{nullptr};
     Pin *mosi{nullptr};
-    // Pin *miso{nullptr};
+    Pin *cs{nullptr};
+    DisplayBus *bus{nullptr}; // set when using hardware SPI, otherwise bit banged
     uint8_t *fb{nullptr};
+    uint8_t *shown{nullptr}; // what the display holds, to send only changed lines
+    bool resend{true};       // shown is not to be trusted
     bool inited{false};
     bool dirty{false};
 };

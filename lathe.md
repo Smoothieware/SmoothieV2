@@ -47,3 +47,43 @@ There are several ways to do threading with the Lathe module depending on how th
 2. Semi automated. If the X axis is manual but there is an index pulse, then a similar cycle can be used as above, but the X axis needs to be manually set each cycle. Typically you would issue `G33 K0.5 Z-10` then when it stops retract X, issue `G0 Z0` which should go back to the start, then wind in X the required amount and repeat.
 
 3. Manual. If the encoder has no index pulse then the lead screw needs to be moved via the spindle rotation otherwise it will get out of sync. In this case you would position the carriage at an initial known Z position. the X would be set to the required cutting depth, and G33.1 Knnn is issued, the user then needs to manually stop the spindle when the length of thread is cut, this will stop the Z as well, then the X is manually wound out, then spindle is started up in reverse to get the cross slide back to the starting position and the spindle is stopped, then X is wound in to the new depth, and the spindle started up in the forward direction. This method never disengages the lead screw and the spindle is used to move the carriage back and forward so never loses sync with the lead screw.
+
+## Display interfaces
+
+The `tm1638`, `max7219` and `st7920` displays can each be driven two ways, set
+with `interface` in their config section:
+
+* `bitbang` (the default): any free GPIO pins, the CPU toggles them.
+* `spi`: the SPI1 hardware (SPI channel 0) on header GE, clock on PA5 (pin 9)
+  and data on PB5 (pin 7). The `clock_pin`, `data_pin`, `clk` and `mosi`
+  settings are then not used. **Not yet tested on hardware.**
+
+SPI channel 0 must not be used by anything else (for instance a max31855) when
+a display uses `spi`.
+
+With `bitbang`, TM1638 buttons are read with no internal pull on DIO, so the
+module (most have one) or an external resistor must pull it up.
+
+### Wiring for `spi`
+
+* PA5 is a 3.3V only pin. Never connect a 5V pullup to it, which some modules
+  have on their clock line.
+* 5V displays want at least 3.5V for a logic high: put a 74AHCT125 (or similar
+  3.3V to 5V buffer) on the clock and on the select lines.
+* TM1638: DIO is read back, so it connects directly to PB5 with an external
+  1.5K to 2.2K pullup to 5V. The strobe pin can be any GPIO.
+* MAX7219: DIN connects to PB5, through the buffer unless a TM1638 shares the
+  bus (PB5 is then open drain and already reaches 5V through the pullup).
+* ST7920: with a `cs` pin (RS on the module, active high) it can share the bus,
+  without one it has to be the only display on SPI. It uses TIM7 and DMA2
+  Stream0.
+
+### Sharing
+
+A TM1638 and MAX7219 modules can share PA5 and PB5, each with its own strobe or
+CS pin. The bus then runs at about 780KHz.
+
+### ST7920 notes
+
+A full screen refresh takes about 105ms, as the display needs 72us or more for
+every byte. Only the lines that changed are sent.

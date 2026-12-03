@@ -3,6 +3,10 @@
 #include "main.h"
 #include "Pin.h"
 #include "benchmark_timer.h"
+#include "DisplayBus.h"
+
+#include "FreeRTOS.h"
+#include "task.h"
 
 #include <cstring>
 
@@ -139,46 +143,32 @@ static const uint8_t font5x8[] = {
     0x00, 0x00, 0x78, 0x78, 0x78, 0x78, 0x00, 0x00
 };
 
-// Use S/W SPI as it is slow anyway as it writes a nibble at a time, so the H/W SPI won't really be much faster
-#define ST7920_CS()
-#define ST7920_NCS()
-#define ST7920_WRITE_BYTE(a)     {spi_write((uint8_t)((a)&0xf0));spi_write((uint8_t)((a)<<4));wait_us(10);}
-#define ST7920_WRITE_BYTES(p,l)  {for(uint8_t j=0;j<l;j++){spi_write(*p&0xf0);spi_write(*p<<4);p++;} wait_us(10); }
-#define ST7920_SET_CMD()         {spi_write(0xf8);wait_us(10);}
-#define ST7920_SET_DAT()         {spi_write(0xfa);wait_us(10);}
+// serial protocol: a sync byte giving the register, then each byte as two nibbles
+#define ST7920_SYNC_CMD     0xF8
+#define ST7920_SYNC_DATA    0xFA
+
+// Most instructions and RAM writes take 72us at the nominal 540KHz internal
+// oscillator, which can run slower. The display cannot be asked whether it is
+// busy in serial mode, so one byte is sent per this period at most
+#define ST7920_EXEC_US      90
+
 #define PAGE_HEIGHT 32  //512 byte framebuffer
 #define WIDTH 128
 #define HEIGHT 64
 #define FB_SIZE WIDTH*HEIGHT/8
+#define LINE_BYTES (WIDTH / 8)
+#define LINE_FRAMES (2 + LINE_BYTES) // two address commands and the pixels
 
 #define enable_key "enable"
 #define clk_pin_key "clk"
 #define mosi_pin_key "mosi"
-//#define miso_pin_key "miso"
+#define cs_pin_key "cs"
+#define interface_key "interface"
 
-extern "C" uint32_t get_microseconds();
-static void wait_us(uint32_t us)
-{
-    if(us >= 10000) {
-        safe_sleep(us / 1000);
-    } else {
-        uint32_t t = get_microseconds();
-        uint32_t st= t + us;
-        // allow for wrap
-        if(st >= t) {
-            while(st > get_microseconds()) ;
-        } else {
-            while(st < get_microseconds()) ;
-        }
-    }
-}
-
-// use benchmark timer as it has the resolution needed
-static void wait_ns(uint32_t ns)
-{
-    uint32_t st = benchmark_timer_start();
-    while(benchmark_timer_as_ns(benchmark_timer_elapsed(st)) < ns) ;
-}
+// DMA source buffer for hardware SPI, in a DMA reachable RAM, cache line aligned
+// and padded to a whole number of cache lines. Static as there is only ever one
+// of these displays. Each word is one 24 bit SPI frame: sync byte and two nibbles
+static uint32_t dma_buffer[(LINE_FRAMES + 7) & ~7] __attribute__((section (".sram_1_bss"), aligned(32)));
 
 REGISTER_MODULE(ST7920, ST7920::create)
 
@@ -202,11 +192,17 @@ ST7920::~ST7920()
     if(fb != nullptr) {
         free(fb);
     }
+    if(shown != nullptr) {
+        free(shown);
+    }
     if(clk != nullptr) {
         delete clk;
     }
     if(mosi != nullptr) {
         delete mosi;
+    }
+    if(cs != nullptr) {
+        delete cs;
     }
 }
 
@@ -219,27 +215,55 @@ bool ST7920::configure(ConfigReader& cr)
         return false;
     }
 
-    std::string clk_pin = cr.get_string(m, clk_pin_key, "nc");
-    clk = new Pin(clk_pin.c_str(), Pin::AS_OUTPUT_OFF); // set low on creation
-    if(!clk->connected()) {
-        printf("ERROR:config_st7920: spi clk pin %s is invalid\n", clk_pin.c_str());
+    std::string interface = cr.get_string(m, interface_key, "bitbang");
+    if(interface != "bitbang" && interface != "spi") {
+        printf("ERROR:config_st7920: interface must be bitbang or spi, not %s\n", interface.c_str());
         return false;
     }
-    printf("DEBUG:config_st7920: spi clk pin: %s\n", clk->to_string().c_str());
 
-    std::string mosi_pin = cr.get_string(m, mosi_pin_key, "nc");
-    mosi = new Pin(mosi_pin.c_str(), Pin::AS_OUTPUT_OFF); // set low on creation
-    if(!mosi->connected()) {
-        printf("ERROR:config_st7920: spi mosi pin %s is invalid\n", mosi_pin.c_str());
-        return false;
+    // optional, CS (RS on the module) is active high. Without it CS must be tied high
+    std::string cs_pin = cr.get_string(m, cs_pin_key, "nc");
+    if(cs_pin != "nc") {
+        cs = new Pin(cs_pin.c_str(), Pin::AS_OUTPUT_OFF);
+        if(!cs->connected()) {
+            printf("ERROR:config_st7920: cs pin %s is invalid\n", cs_pin.c_str());
+            return false;
+        }
     }
-    printf("DEBUG:config_st7920: spi mosi pin: %s\n", mosi->to_string().c_str());
 
+    if(interface == "bitbang") {
+        std::string clk_pin = cr.get_string(m, clk_pin_key, "nc");
+        clk = new Pin(clk_pin.c_str(), Pin::AS_OUTPUT_OFF); // set low on creation
+        if(!clk->connected()) {
+            printf("ERROR:config_st7920: spi clk pin %s is invalid\n", clk_pin.c_str());
+            return false;
+        }
+        printf("DEBUG:config_st7920: spi clk pin: %s\n", clk->to_string().c_str());
+
+        std::string mosi_pin = cr.get_string(m, mosi_pin_key, "nc");
+        mosi = new Pin(mosi_pin.c_str(), Pin::AS_OUTPUT_OFF); // set low on creation
+        if(!mosi->connected()) {
+            printf("ERROR:config_st7920: spi mosi pin %s is invalid\n", mosi_pin.c_str());
+            return false;
+        }
+        printf("DEBUG:config_st7920: spi mosi pin: %s\n", mosi->to_string().c_str());
+    }
 
     fb = (uint8_t *)malloc(FB_SIZE); // grab some memory for the frame buffer
-    if(fb == nullptr) {
-        printf("ERROR:config_st7920: Not enough memory available for frame buffer");
+    shown = (uint8_t *)malloc(FB_SIZE);
+    if(fb == nullptr || shown == nullptr) {
+        printf("ERROR:config_st7920: Not enough memory available for frame buffer\n");
         return false;
+    }
+
+    // last, as the bus cannot be given back
+    if(interface == "spi") {
+        // without a CS pin the display would take in other devices' traffic
+        bus = DisplayBus::attach(false, cs == nullptr);
+        if(bus == nullptr) {
+            printf("ERROR:config_st7920: hardware SPI is not available\n");
+            return false;
+        }
     }
 
     return true;
@@ -247,40 +271,107 @@ bool ST7920::configure(ConfigReader& cr)
 
 void ST7920::spi_write(uint8_t v)
 {
+    // the display samples on the rising edge, its minimum clock period is 600ns
     for (int b = 7; b >= 0; --b) {
         mosi->set(((v >> b) & 0x01) != 0);
-        wait_ns(40);
+        benchmark_timer_wait_ns(40);
         clk->set(true);
-        wait_ns(300);
+        benchmark_timer_wait_ns(300);
         clk->set(false);
-        wait_ns(300);
+        benchmark_timer_wait_ns(300);
     }
+}
+
+void ST7920::select(bool flg)
+{
+    if(cs != nullptr) cs->set(flg);
+}
+
+// send n bytes to the command or data register, pacing them for the display
+bool ST7920::write_bytes(bool is_data, const uint8_t *data, size_t n)
+{
+    uint8_t sync = is_data ? ST7920_SYNC_DATA : ST7920_SYNC_CMD;
+
+    if(bus != nullptr) {
+        // SPI mode 0, MSB first
+        if(!bus->begin(8, 0, false)) return false;
+        select(true);
+        bool ok = true;
+        for (size_t i = 0; ok && i < n; ++i) {
+            const uint8_t buf[3] {sync, (uint8_t)(data[i] & 0xF0), (uint8_t)(data[i] << 4)};
+            ok = bus->write(buf, sizeof(buf));
+            benchmark_timer_wait_ns(ST7920_EXEC_US * 1000);
+        }
+        select(false);
+        bus->end();
+        return ok;
+    }
+
+    select(true);
+    spi_write(sync);
+    for (size_t i = 0; i < n; ++i) {
+        spi_write(data[i] & 0xF0);
+        spi_write(data[i] << 4);
+        benchmark_timer_wait_ns(ST7920_EXEC_US * 1000);
+    }
+    select(false);
+    return true;
+}
+
+// write one 128 pixel line of the graphic RAM
+bool ST7920::write_line(int line, const uint8_t *bitmap)
+{
+    // the graphic RAM is 256 pixels by 32, the lower half of the screen is to the
+    // right of the upper half
+    const uint8_t address[2] {
+        (uint8_t)(0x80 | (line % PAGE_HEIGHT)),
+        (uint8_t)(0x80 | (line < PAGE_HEIGHT ? 0 : 8))
+    };
+
+    if(bus == nullptr) {
+        return write_bytes(false, address, sizeof(address)) && write_bytes(true, bitmap, LINE_BYTES);
+    }
+
+    // every 24 bit frame carries its own sync byte, so commands and data can be
+    // mixed in one DMA transfer
+    for (int i = 0; i < LINE_FRAMES; ++i) {
+        uint8_t sync = i < 2 ? ST7920_SYNC_CMD : ST7920_SYNC_DATA;
+        uint8_t v = i < 2 ? address[i] : bitmap[i - 2];
+        dma_buffer[i] = (sync << 16) | ((v & 0xF0) << 8) | ((v << 4) & 0xF0);
+    }
+
+    // the bus is released after each line so others sharing it get a turn
+    if(!bus->begin(24, 0, false)) return false;
+    select(true);
+    bool ok = bus->write_paced(dma_buffer, LINE_FRAMES, ST7920_EXEC_US);
+    select(false);
+    bus->end();
+    return ok;
 }
 
 void ST7920::initDisplay()
 {
     if(fb == NULL) return;
 
-    ST7920_CS();
     clearScreen();  // clear framebuffer
-    wait_us(90000);                 //initial delay for boot up
-    ST7920_SET_CMD();
-    ST7920_WRITE_BYTE(0x08);       //display off, cursor+blink off
-    ST7920_WRITE_BYTE(0x01);       //clear CGRAM ram
-    wait_us(10000);                 //delay for cgram clear
-    ST7920_WRITE_BYTE(0x3E);       //extended mode + gdram active
-    for(int y = 0; y < HEIGHT / 2; y++) { //clear GDRAM
-        ST7920_WRITE_BYTE(0x80 | y); //set y
-        ST7920_WRITE_BYTE(0x80);     //set x = 0
-        ST7920_SET_DAT();
-        for(int i = 0; i < 2 * WIDTH / 8; i++) { //2x width clears both segments
-            ST7920_WRITE_BYTE(0);
-        }
-        ST7920_SET_CMD();
+    vTaskDelay(pdMS_TO_TICKS(100)); //initial delay for boot up
+    write_command(0x30);       //basic instruction set, 8 bit
+    write_command(0x30);       //repeated as the datasheet requires after power up
+    write_command(0x08);       //display off, cursor+blink off
+    write_command(0x01);       //clear text RAM
+    vTaskDelay(pdMS_TO_TICKS(12)); //delay for the clear
+    write_command(0x06);       //entry mode: cursor moves right
+    write_command(0x0C);       //display on, cursor+blink off
+    // RE (extended set) and G (graphics) must be changed by separate instructions
+    write_command(0x34);       //extended instruction set
+    // clear the graphic RAM before it is shown
+    memset(shown, 0, FB_SIZE);
+    for(int y = 0; y < HEIGHT; y++) {
+        write_line(y, &shown[y * LINE_BYTES]);
     }
-    ST7920_WRITE_BYTE(0x0C); //display on, cursor+blink off
-    ST7920_NCS();
+    write_command(0x36);       //graphics on
     inited = true;
+    resend = false;
 }
 
 int16_t ST7920::width(void) const
@@ -418,32 +509,35 @@ void ST7920::bltGlyph(int x, int y, int w, int h, const uint8_t *glyph, int span
     }
 }
 
-// copy frame buffer to graphic buffer on display
+// copy a whole frame to graphic buffer on display
 void ST7920::fillGDRAM(const uint8_t *bitmap)
 {
-    unsigned char i, y;
-    for ( i = 0 ; i < 2 ; i++ ) {
-        ST7920_CS();
-        for ( y = 0 ; y < PAGE_HEIGHT ; y++ ) {
-            ST7920_SET_CMD();
-            ST7920_WRITE_BYTE(0x80 | y);
-            if ( i == 0 ) {
-                ST7920_WRITE_BYTE(0x80);
-            } else {
-                ST7920_WRITE_BYTE(0x80 | 0x08);
-            }
-            ST7920_SET_DAT();
-            ST7920_WRITE_BYTES(bitmap, WIDTH / 8); // bitmap gets incremented in this macro
-        }
-        ST7920_NCS();
+    for(int y = 0; y < HEIGHT; y++) {
+        write_line(y, &bitmap[y * LINE_BYTES]);
     }
+    resend = true; // shown no longer matches
 }
 
+// send the lines that changed. A full screen takes about 105ms, so this must be
+// called from a task that may block that long (not from a SlowTicker or timer)
 void ST7920::refresh()
 {
     if(!inited || !dirty) return;
-    fillGDRAM(this->fb);
+    // cleared first so that drawing done while we send is picked up next time
     dirty = false;
+    bool ok = true;
+    for(int y = 0; y < HEIGHT; y++) {
+        uint8_t line[LINE_BYTES];
+        memcpy(line, &fb[y * LINE_BYTES], LINE_BYTES);
+        if(!resend && memcmp(line, &shown[y * LINE_BYTES], LINE_BYTES) == 0) continue;
+        if(write_line(y, line)) {
+            memcpy(&shown[y * LINE_BYTES], line, LINE_BYTES);
+        } else {
+            ok = false;
+        }
+    }
+    resend = !ok;
+    if(!ok) dirty = true;
 }
 
 void ST7920::drawByte(int index, uint8_t mask, int color)
@@ -602,3 +696,22 @@ void ST7920::getTextBounds(const char *str, int16_t x, int16_t y,
     }
 }
 
+/*
+    example config.ini entries:-
+
+# bit banged (default)
+[st7920]
+enable = true
+clk = PJ7              # E on the module
+mosi = PE8             # R/W on the module
+#cs = PE4              # RS on the module, tie it to 5V if not used
+
+# hardware SPI1 with DMA: clk is PA5 and mosi is PB5
+# NOTE not yet tested on hardware. A 5V module wants 3.5V logic highs, so buffer
+# the lines with a 74AHCT125 or similar. Without a cs pin nothing else can share
+# the bus
+[st7920]
+enable = true
+interface = spi
+#cs = PE4
+*/

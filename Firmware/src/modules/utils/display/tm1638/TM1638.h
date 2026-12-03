@@ -1,6 +1,7 @@
 #pragma once
 
 #include <cstdint>
+#include <cstddef>
 
 /*
 * Ported from....
@@ -31,8 +32,13 @@
 #define TM_RED_LED 0x02 // Model 3
 #define TM_GREEN_LED 0x01 // Model 3
 
+// bit banging half clock periods. Reads are slower as DIO is then only pulled up
+// weakly while the TM1638 pulls it down
 #define TM_READ_DELAY 5 // uS
-#define TM_WRITE_DELAY 5 // uS
+#define TM_WRITE_DELAY 2 // uS
+#define TM_STROBE_DELAY 2 // uS, the datasheet wants at least 1uS around STB
+
+#define TM_RAM_SIZE 16 // segment and LED bytes are interleaved
 
 typedef enum {
     TMAlignTextRight = 1,
@@ -138,6 +144,7 @@ const  unsigned char SevenSeg[] = {
 #include "Pin.h"
 
 class ConfigReader;
+class DisplayBus;
 
 class TM1638 : public Module
 {
@@ -211,7 +218,12 @@ public:
 
 private:
     void sendCommand(uint8_t value);
-    void sendData(uint8_t  data);
+    void sendFrame(const uint8_t *data, size_t n);
+    void update();
+    void setSegments(uint8_t position, uint8_t value);
+    void setLEDByte(uint8_t position, uint8_t value);
+    bool openFrame();
+    void closeFrame();
     uint8_t HighFreqshiftin();
     void HighFreqshiftOut(uint8_t val);
     void button_tick();
@@ -220,4 +232,10 @@ private:
     Pin clock_pin;
     Pin data_pin;
     Pin strobe_pin;
+    DisplayBus *bus{nullptr}; // set when using hardware SPI, otherwise bit banged
+
+    // copy of the display memory, always sent as a whole so that a glitched
+    // transfer is repaired by the next one
+    uint8_t ram[TM_RAM_SIZE] {};
+    uint8_t level{TM_DEFAULT_BRIGHTNESS};
 };

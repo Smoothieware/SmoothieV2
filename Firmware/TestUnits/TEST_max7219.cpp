@@ -19,6 +19,13 @@
 #include "benchmark_timer.h"
 
 #define CASCADED 2
+// define to test using hardware SPI (CLK on PA5, DIN on PB5), see lathe.md for the wiring
+//#define MAX7219_SPI
+#ifdef MAX7219_SPI
+#define INTERFACE "interface = spi \n"
+#else
+#define INTERFACE "interface = bitbang \n"
+#endif
 
 MAX7219 display;
 
@@ -26,16 +33,18 @@ MAX7219 display;
 const static char max7219_config[]=
 #ifdef CASCADED
 // GE3 mosi, GE4 clk, GE5 cs
-"[max7219]\n\
-enable = true \n\
+"[max7219]\n"
+INTERFACE
+"enable = true \n\
 cascaded = 2 \n\
 clk = PJ7 \n\
 mosi = PE8 \n\
 cs = PJ8 \n\
 ";
 #else
-"[max7219]\n\
-enable = true \n\
+"[max7219]\n"
+INTERFACE
+"enable = true \n\
 clk = PJ7 \n\
 mosi = PE8 \n\
 ";

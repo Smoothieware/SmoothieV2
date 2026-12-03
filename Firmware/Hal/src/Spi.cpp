@@ -120,8 +120,21 @@ SPI::SPI(int channel)
     mutex= xSemaphoreCreateMutex();
 }
 
+bool SPI::reserve(int channel)
+{
+    SPI *spi = getInstance(channel);
+    if(spi == nullptr || spi->_valid) return false;
+    spi->_reserved = true;
+    return true;
+}
+
 bool SPI::init(int bits, int mode, int frequency)
 {
+    if(_reserved) {
+        printf("ERROR: SPI channel %d is reserved for the displays\n", _channel);
+        return false;
+    }
+
     if(_valid) {
         if(bits != _bits || mode != _mode || frequency != _hz) {
             printf("ERROR: SPI channel %d, already set with different parameters\n", _channel);

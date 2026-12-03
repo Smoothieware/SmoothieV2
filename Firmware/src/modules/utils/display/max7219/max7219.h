@@ -6,6 +6,7 @@
 #include <vector>
 
 class ConfigReader;
+class DisplayBus;
 
 class MAX7219 : public Module
 {
@@ -31,9 +32,16 @@ public:
     void unlock();
 
 private:
+    static const int MAX_DISPLAYS = 8;
+    static const int NDIGITS = 8;
+
     void spi_write(uint16_t b);
     void write_register_to(int disp, uint8_t reg, uint8_t data);
     void write_register(int id, uint8_t reg, uint8_t data);
+    void write_control(int id);
+    void write_digits(int id, const uint8_t *digits);
+    void refresh_if_due();
+    int count() const { return cascaded > 0 ? cascaded : (int)cs_list.size(); }
 
     void cs_select(int id, bool flg);
     int cascaded{0};
@@ -41,4 +49,11 @@ private:
     Pin *mosi{nullptr};
     std::vector<Pin *> cs_list;
     void *plock{nullptr};
+    DisplayBus *bus{nullptr}; // set when using hardware SPI, otherwise bit banged
+
+    // what each display should be showing, used to send only what changes and to
+    // restore a display that has lost its registers
+    uint8_t shadow[MAX_DISPLAYS][NDIGITS] {};
+    uint32_t last_refresh{0};
+    bool inited{false};
 };
