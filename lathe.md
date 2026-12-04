@@ -71,8 +71,9 @@ with `interface` in their config section:
 | 6 | PA5, PB3, PG13 | PA7, PB5, PG14 |
 
 These are what the STM32H745 offers; not all are brought out on every board, and
-some are used by something else (QSPI, SD card, the encoder on PJ10 ...), which
-is reported at startup. A pin that is not in the table, or a clock and data pin
+some are used by something else (QSPI, SD card, Ethernet, USB, the encoder on
+PJ10 ...). Black listed pins and pins taken by another setting are reported at
+startup, other uses may not be, so check the board pinout. A pin that is not in the table, or a clock and data pin
 that are not on the same SPI, is an error and the display is not enabled. Where
 both pins fit several SPIs the lowest free one is used. The ST7920 needs SPI1, 2
 or 3.
