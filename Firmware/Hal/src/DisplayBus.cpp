@@ -1,6 +1,7 @@
 #include "DisplayBus.h"
 #include "Spi.h"
 #include "SpiPins.h"
+#include "Pin.h"
 #include "benchmark_timer.h"
 
 #include "stm32h7xx_hal.h"
@@ -117,17 +118,19 @@ DisplayBus *DisplayBus::attach(const std::string& sck, const std::string& mosi, 
     for (int n = 1; n <= SpiPins::N_SPI; ++n) {
         DisplayBus *bus = instances[n - 1];
         if(bus == nullptr || !candidate[n]) continue;
-        if(bus->sck_pin.get_gpioport() == sck_port && bus->sck_pin.get_gpiopin() == sck_num
-           && bus->mosi_pin.get_gpioport() == mosi_port && bus->mosi_pin.get_gpiopin() == mosi_num) {
+        if(bus->sck_pin->get_gpioport() == sck_port && bus->sck_pin->get_gpiopin() == sck_num
+           && bus->mosi_pin->get_gpioport() == mosi_port && bus->mosi_pin->get_gpiopin() == mosi_num) {
             return bus->join(open_drain, exclusive) ? bus : nullptr;
         }
     }
 
     // allocating them reports black listed pins and pins used by something else
-    Pin s, m;
-    if(!s.from_string(sck)) return nullptr;
-    if(!m.from_string(mosi)) {
-        s.deinit();
+    Pin *s = new Pin(), *m = new Pin();
+    bool got_sck = s->from_string(sck);
+    if(!got_sck || !m->from_string(mosi)) {
+        if(got_sck) s->deinit();
+        delete s;
+        delete m;
         return nullptr;
     }
 
@@ -149,8 +152,10 @@ DisplayBus *DisplayBus::attach(const std::string& sck, const std::string& mosi, 
     }
 
     printf("ERROR: DisplayBus: no SPI is free for %s and %s\n", sck.c_str(), mosi.c_str());
-    s.deinit();
-    m.deinit();
+    s->deinit();
+    m->deinit();
+    delete s;
+    delete m;
     return nullptr;
 }
 
@@ -199,30 +204,30 @@ bool DisplayBus::setup()
     end();
 
     GPIO_InitTypeDef gpio{0};
-    gpio.Pin = 1 << sck_pin.get_gpiopin();
+    gpio.Pin = 1 << sck_pin->get_gpiopin();
     gpio.Mode = GPIO_MODE_AF_PP;
     gpio.Pull = GPIO_NOPULL;
     gpio.Speed = GPIO_SPEED_FREQ_MEDIUM;
     gpio.Alternate = sck_af;
-    HAL_GPIO_Init(gpio_port(sck_pin), &gpio);
+    HAL_GPIO_Init(gpio_port(*sck_pin), &gpio);
     set_data_pin();
 
     printf("DEBUG: DisplayBus: SPI%d at %lu hz, SCK %s, MOSI %s\n", spi_number, hz,
-           sck_pin.to_string().c_str(), mosi_pin.to_string().c_str());
+           sck_pin->to_string().c_str(), mosi_pin->to_string().c_str());
     return true;
 }
 
 void DisplayBus::set_data_pin()
 {
     GPIO_InitTypeDef gpio{0};
-    gpio.Pin = 1 << mosi_pin.get_gpiopin();
+    gpio.Pin = 1 << mosi_pin->get_gpiopin();
     // no internal pull in open drain mode: it would pull towards 3.3V against the
     // external 5V pullup
     gpio.Mode = open_drain ? GPIO_MODE_AF_OD : GPIO_MODE_AF_PP;
     gpio.Pull = GPIO_NOPULL;
     gpio.Speed = GPIO_SPEED_FREQ_MEDIUM;
     gpio.Alternate = mosi_af;
-    HAL_GPIO_Init(gpio_port(mosi_pin), &gpio);
+    HAL_GPIO_Init(gpio_port(*mosi_pin), &gpio);
 }
 
 bool DisplayBus::begin(int bits, int mode, bool lsb_first)

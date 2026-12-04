@@ -21,7 +21,7 @@
 #include <cstddef>
 #include <string>
 
-#include "Pin.h"
+class Pin;
 
 class DisplayBus
 {
@@ -67,7 +67,7 @@ private:
 
     int spi_number;
     void *regs{nullptr};
-    Pin sck_pin, mosi_pin;
+    Pin *sck_pin{nullptr}, *mosi_pin{nullptr};
     uint8_t sck_af{0}, mosi_af{0};
     uint32_t prescaler{0};
     void *mutex{nullptr};
