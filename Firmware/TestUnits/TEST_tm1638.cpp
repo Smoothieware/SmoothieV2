@@ -71,12 +71,23 @@ uint8_t  testcount = 12;
 
 TM1638 tm;
 
+// define to test using hardware SPI (CLK on PA5, DIO on PB5), see lathe.md for the wiring
+//#define TM1638_SPI
+
 // define config here, this is in the same format they would appear in the config.ini file
 const static char tm1638_config[]= "\
 [tm1638]\n\
 enable = true \n\
-clock_pin = PJ11 \n\
-data_pin = PJ6\n\
+"
+#ifdef TM1638_SPI
+"interface = spi \n"
+"clock_pin = PA5 \n"
+"data_pin = PB5 \n"
+#else
+"clock_pin = PJ11 \n"
+"data_pin = PJ6 \n"
+#endif
+"\
 strobe_pin = PJ9 \n\
 ";
 

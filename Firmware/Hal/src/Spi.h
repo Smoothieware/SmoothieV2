@@ -35,6 +35,11 @@ public:
     int get_channel() const { return _channel; }
 
     static int get_n_channels() { return 2; }
+
+    // Hand an SPI peripheral (1-6) over to another driver (see DisplayBus.h). Fails
+    // if a channel of this class is already using it; init() of that channel fails
+    // once it is reserved.
+    static bool reserve(int peripheral);
 	static SPI *spi_channel[2];
 
 private:
@@ -43,6 +48,7 @@ private:
 	void *_hspi;
     void *mutex;
 	bool _valid;
+    bool _reserved{false};
 	int _channel;
 	int _bits;
 	int _mode;

@@ -6,6 +6,8 @@
 #include "ConfigReader.h"
 #include "SlowTicker.h"
 #include "main.h"
+#include "DisplayBus.h"
+#include "benchmark_timer.h"
 
 #include "FreeRTOS.h"
 #include "task.h"
@@ -17,6 +19,28 @@
 #define clock_pin_key "clock_pin"
 #define data_pin_key "data_pin"
 #define strobe_pin_key "strobe_pin"
+#define interface_key "interface"
+
+/*
+    example config.ini entries:-
+
+# bit banged (default), any three pins
+[tm1638]
+enable = true
+clock_pin = PJ11
+data_pin = PJ6         # add 'o' for open drain with an external pullup to 5V
+strobe_pin = PJ9
+
+# hardware SPI: clock_pin and data_pin must be SCK and MOSI of one SPI
+# (see lathe.md), PA5 and PB5 if left out
+[tm1638]
+enable = true
+interface = spi        # NOTE not yet tested on hardware
+strobe_pin = PJ11
+# PB5 (DIO) needs an external 1.5K - 2.2K pullup to 5V
+# PA5 (CLK) is a 3.3V only pin: drive the module through a 74AHCT125 or similar
+#           and never connect a 5V pullup to it
+*/
 
 REGISTER_MODULE(TM1638, TM1638::create)
 
@@ -73,19 +97,41 @@ bool TM1638::configure(ConfigReader& cr)
         return false;
     }
 
-    if(clock_pin.from_string(cr.get_string(m,  clock_pin_key , "nc"))) {
-        if(clock_pin.as_output()) clock_pin.set(false);
+    std::string interface = cr.get_string(m, interface_key, "bitbang");
+    if(interface != "bitbang" && interface != "spi") {
+        printf("ERROR: TM1638-configure - interface must be bitbang or spi, not %s\n", interface.c_str());
+        return false;
     }
-    if(data_pin.from_string(cr.get_string(m,  data_pin_key , "nc"))) {
-        if(data_pin.as_output()) data_pin.set(false);
-    }
+    bool use_spi = interface == "spi";
+
+    // all lines idle high
     if(strobe_pin.from_string(cr.get_string(m,  strobe_pin_key , "nc"))) {
-        if(strobe_pin.as_output()) strobe_pin.set(false);
+        if(strobe_pin.as_output()) strobe_pin.set(true);
     }
 
-    if(!clock_pin.connected() || !data_pin.connected() || !strobe_pin.connected()) {
+    if(!use_spi) {
+        if(clock_pin.from_string(cr.get_string(m,  clock_pin_key , "nc"))) {
+            if(clock_pin.as_output()) clock_pin.set(true);
+        }
+        if(data_pin.from_string(cr.get_string(m,  data_pin_key , "nc"))) {
+            if(data_pin.as_output()) data_pin.set(true);
+        }
+    }
+
+    if(!strobe_pin.connected() || (!use_spi && (!clock_pin.connected() || !data_pin.connected()))) {
         printf("ERROR: TM1638-configure - pin assignment error\n");
         return false;
+    }
+
+    if(use_spi) {
+        // STB selects the chip, so the bus can be shared. DIO is bidirectional
+        // the pins must be SCK and MOSI of one SPI, which attach() checks
+        bus = DisplayBus::attach(cr.get_string(m, clock_pin_key, "PA5"),
+                                 cr.get_string(m, data_pin_key, "PB5"), 8, true, false);
+        if(bus == nullptr) {
+            printf("ERROR: TM1638-configure - hardware SPI is not available\n");
+            return false;
+        }
     }
 
     // SlowTicker::getInstance()->attach(5, std::bind(&TM1638::button_tick, this));
@@ -100,42 +146,80 @@ void TM1638::button_tick()
 
 void TM1638::displayBegin()
 {
-    sendCommand(TM_ACTIVATE);
-    brightness(TM_DEFAULT_BRIGHTNESS);
-    reset();
+    level = TM_DEFAULT_BRIGHTNESS;
+    reset(); // clears the memory and then turns the display on
+}
+
+// take the bus (if any) and select the chip
+bool TM1638::openFrame()
+{
+    // SPI mode 3: clock idles high and data is sampled on the rising edge, LSB first
+    if(bus != nullptr && !bus->begin(8, 3, true)) return false;
+    strobe_pin.set(false);
+    benchmark_timer_wait_ns(TM_STROBE_DELAY * 1000);
+    return true;
+}
+
+void TM1638::closeFrame()
+{
+    benchmark_timer_wait_ns(TM_STROBE_DELAY * 1000); // last clock to STB high
+    strobe_pin.set(true);
+    benchmark_timer_wait_ns(TM_STROBE_DELAY * 1000); // minimum STB high time
+    if(bus != nullptr) bus->end();
+}
+
+// one command, optionally followed by data, within one strobe
+void TM1638::sendFrame(const uint8_t *data, size_t n)
+{
+    if(!openFrame()) return;
+    if(bus != nullptr) {
+        bus->write(data, n);
+    } else {
+        for (size_t i = 0; i < n; ++i) {
+            HighFreqshiftOut(data[i]);
+        }
+    }
+    closeFrame();
 }
 
 void TM1638::sendCommand(uint8_t value)
 {
-    strobe_pin.set(false);
-    sendData(value);
-    strobe_pin.set(true);
+    sendFrame(&value, 1);
 }
 
-void TM1638::sendData(uint8_t data)
+// send the whole display state. The mode and brightness commands are repeated
+// each time so the display recovers by itself from noise or a power glitch
+void TM1638::update()
 {
-    HighFreqshiftOut(data);
+    uint8_t buf[TM_RAM_SIZE + 1];
+    buf[0] = TM_SEG_ADR; // starting address
+    memcpy(&buf[1], ram, TM_RAM_SIZE);
+
+    sendCommand(TM_WRITE_INC); // set auto increment mode
+    sendFrame(buf, sizeof(buf));
+    sendCommand(TM_BRIGHT_ADR + level);
 }
 
 void TM1638::reset()
 {
-    sendCommand(TM_WRITE_INC); // set auto increment mode
-    strobe_pin.set(false);
-    sendData(TM_SEG_ADR);  // set starting address to
-    for (uint8_t i = 0; i < 16; i++) {
-        sendData(0x00);
-    }
-    strobe_pin.set(true);
+    memset(ram, 0, sizeof(ram));
+    update();
+}
+
+void TM1638::setSegments(uint8_t position, uint8_t value)
+{
+    if(position < TM_DISPLAY_SIZE) ram[position * 2] = value;
+}
+
+void TM1638::setLEDByte(uint8_t position, uint8_t value)
+{
+    if(position < TM_DISPLAY_SIZE) ram[position * 2 + 1] = value;
 }
 
 void TM1638::setLED(uint8_t position, uint8_t value)
 {
-    data_pin.as_output();
-    sendCommand(TM_WRITE_LOC);
-    strobe_pin.set(false);
-    sendData(TM_LEDS_ADR + (position << 1));
-    sendData(value);
-    strobe_pin.set(true);
+    setLEDByte(position, value);
+    update();
 }
 
 void TM1638::setLEDs(uint16_t ledvalues)
@@ -151,8 +235,9 @@ void TM1638::setLEDs(uint16_t ledvalues)
             colour |= TM_GREEN_LED; //scan upper byte, set green if one
         }
 
-        setLED(LEDposition, colour);
+        setLEDByte(LEDposition, colour);
     }
+    update();
 }
 
 void TM1638::displayIntNum(unsigned long number, bool leadingZeros, AlignTextType_e TextAlignment)
@@ -193,39 +278,44 @@ void TM1638::DisplayDecNumNibble(uint16_t  numberUpper, uint16_t numberLower, bo
     displayText(valuesUpper);
 }
 
+// segments for an ASCII character, blank if the font does not have it
+static uint8_t glyph(uint8_t ascii)
+{
+    if(ascii < TM_ASCII_OFFSET || ascii - TM_ASCII_OFFSET >= (int)sizeof(SevenSeg)) return 0;
+    return SevenSeg[ascii - TM_ASCII_OFFSET];
+}
+
 void TM1638::displayText(const char *text)
 {
     char c, pos;
     pos = 0;
     while ((c = (*text++)) && pos < TM_DISPLAY_SIZE)  {
         if (*text == '.' && c != '.') {
-            displayASCIIwDot(pos++, c);
+            setSegments(pos++, glyph(c) | TM_DOT_MASK_DEC);
 
             text++;
         }  else {
-            displayASCII(pos++, c);
+            setSegments(pos++, glyph(c));
         }
     }
+    update();
 }
 
 void TM1638::displayASCIIwDot(uint8_t position, uint8_t ascii)
 {
-    // add 128 or 0x080 0b1000000 to turn on decimal point/dot in seven seg
-    display7Seg(position, SevenSeg[ascii - TM_ASCII_OFFSET] + TM_DOT_MASK_DEC);
+    // 0x80 turns on the decimal point/dot in seven seg
+    display7Seg(position, glyph(ascii) | TM_DOT_MASK_DEC);
 }
 
 void TM1638::display7Seg(uint8_t position, uint8_t value)   // call 7-segment
 {
-    sendCommand(TM_WRITE_LOC);
-    strobe_pin.set(false);
-    sendData(TM_SEG_ADR + (position << 1));
-    sendData(value);
-    strobe_pin.set(true);
+    setSegments(position, value);
+    update();
 }
 
 void TM1638::displayASCII(uint8_t position, uint8_t ascii)
 {
-    display7Seg(position, SevenSeg[ascii - TM_ASCII_OFFSET]);
+    display7Seg(position, glyph(ascii));
 }
 
 void TM1638::displayHex(uint8_t position, uint8_t hex)
@@ -252,72 +342,82 @@ void TM1638::displayHex(uint8_t position, uint8_t hex)
 
 uint8_t TM1638::readButtons()
 {
-    uint8_t buttons = 0;
-    uint8_t v = 0;
-    strobe_pin.set(false);
-    sendData(TM_BUTTONS_MODE);
-    data_pin.as_input();
+    uint8_t data[4] {};
+    bool ok = true;
 
-    for (uint8_t i = 0; i < 4; i++) {
-        v = HighFreqshiftin() << i;
-        buttons |= v;
+    if(!openFrame()) return 0;
+
+    if(bus != nullptr) {
+        const uint8_t cmd = TM_BUTTONS_MODE;
+        // write() ends with a delay longer than the 1uS the chip needs before a read
+        ok = bus->write(&cmd, 1) && bus->read(data, sizeof(data));
+
+    } else {
+        HighFreqshiftOut(TM_BUTTONS_MODE);
+        // release DIO and read it with no internal pull (as_output() cleared it):
+        // modules pull DIO up to 5V, and the internal pullup must be off above 3.3V
+        data_pin.set(true);
+        data_pin.as_input();
+        benchmark_timer_wait_ns(TM_STROBE_DELAY * 1000); // wait before reading
+        for (uint8_t i = 0; i < sizeof(data); i++) {
+            data[i] = HighFreqshiftin();
+        }
     }
-    data_pin.as_output();
-    strobe_pin.set(true);
 
+    closeFrame();
+
+    // only drive DIO again once STB is high and the chip has let go of it
+    if(bus == nullptr) data_pin.as_output();
+
+    if(!ok) return 0;
+
+    // all ones means nothing is pulling DIO down (module unplugged or DIO stuck,
+    // which relies on a pullup on the module or an external one),
+    // do not report that as every button being pressed
+    if((data[0] & data[1] & data[2] & data[3]) == 0xFF) return 0;
+
+    uint8_t buttons = 0;
+    for (uint8_t i = 0; i < sizeof(data); i++) {
+        buttons |= data[i] << i;
+    }
     return buttons;
 }
 
 void TM1638::brightness(uint8_t brightness)
 {
-    uint8_t  value = 0;
-    value = TM_BRIGHT_ADR + (TM_BRIGHT_MASK & brightness);
-    sendCommand(value);
+    level = TM_BRIGHT_MASK & brightness;
+    sendCommand(TM_BRIGHT_ADR + level);
 }
 
-extern "C" uint32_t get_microseconds();
-static void delayMicroseconds(uint32_t us)
-{
-    uint32_t t = get_microseconds();
-    uint32_t st= t + us;
-    // allow for wrap
-    if(st >= t) {
-        while(st > get_microseconds()) ;
-    } else {
-        while(st < get_microseconds()) ;
-    }
-}
-
-// NOTE this is bit banging data out which is sub optimal
-// with a 5us delay this will stall for 128us
+// Bit banging runs in the calling task with interrupts left enabled, on purpose:
+// the TM1638 only has minimum timings, so being preempted just stretches a clock,
+// whereas masking interrupts would delay step generation. An interrupt per clock
+// edge would cost more than the busy wait it replaces. interface = spi shortens
+// the busy time (the task still polls the SPI flags, it is not freed).
+// The clock idles high, DIO changes on the falling edge and is sampled on the
+// rising edge, least significant bit first.
 uint8_t  TM1638::HighFreqshiftin()
 {
     uint8_t value = 0;
-    uint8_t i = 0;
 
-    for(i = 0; i < 8; ++i) {
-        clock_pin.set(true);
-        delayMicroseconds(TM_READ_DELAY);
-        value |= ((data_pin.get() ? 1 : 0) << i);
+    for(uint8_t i = 0; i < 8; ++i) {
         clock_pin.set(false);
-        delayMicroseconds(TM_READ_DELAY);
+        benchmark_timer_wait_ns(TM_READ_DELAY * 1000);
+        // sample at the end of the low period, giving DIO the longest time to settle
+        value |= ((data_pin.get() ? 1 : 0) << i);
+        clock_pin.set(true);
+        benchmark_timer_wait_ns(TM_READ_DELAY * 1000);
     }
     return value;
 }
 
 void TM1638::HighFreqshiftOut(uint8_t val)
 {
-    uint8_t i;
-
-    for (i = 0; i < 8; i++)  {
-        if (!!(val & (1 << i))) {
-            data_pin.set(true);
-        } else {
-            data_pin.set(false);
-        }
-        clock_pin.set(true);
-        delayMicroseconds(TM_READ_DELAY);
+    for (uint8_t i = 0; i < 8; i++)  {
         clock_pin.set(false);
-        delayMicroseconds(TM_READ_DELAY);
+        data_pin.set((val & (1 << i)) != 0);
+        benchmark_timer_wait_ns(TM_WRITE_DELAY * 1000);
+        clock_pin.set(true);
+        benchmark_timer_wait_ns(TM_WRITE_DELAY * 1000);
     }
 }
