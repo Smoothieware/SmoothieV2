@@ -259,7 +259,9 @@ bool ST7920::configure(ConfigReader& cr)
     // last, as the bus cannot be given back
     if(interface == "spi") {
         // without a CS pin the display would take in other devices' traffic
-        bus = DisplayBus::attach(false, cs == nullptr);
+        // 24 bit frames, so the pins must be on SPI1, 2 or 3
+        bus = DisplayBus::attach(cr.get_string(m, clk_pin_key, "PA5"),
+                                 cr.get_string(m, mosi_pin_key, "PB5"), 24, false, cs == nullptr);
         if(bus == nullptr) {
             printf("ERROR:config_st7920: hardware SPI is not available\n");
             return false;
@@ -706,7 +708,8 @@ clk = PJ7              # E on the module
 mosi = PE8             # R/W on the module
 #cs = PE4              # RS on the module, tie it to 5V if not used
 
-# hardware SPI1 with DMA: clk is PA5 and mosi is PB5
+# hardware SPI with DMA: clk and mosi must be SCK and MOSI of SPI1, 2 or 3 (see
+# lathe.md), PA5 and PB5 if left out
 # NOTE not yet tested on hardware. A 5V module wants 3.5V logic highs, so buffer
 # the lines with a 74AHCT125 or similar. Without a cs pin nothing else can share
 # the bus

@@ -3,9 +3,10 @@
 /**
  * Hardware SPI for the lathe displays (TM1638, MAX7219, ST7920).
  *
- * Uses SPI1 (SPI channel 0) as a slow, transmit or half duplex master:
- *   SCK  = PA5   (3.3V only pin: never pull it up to 5V)
- *   DATA = PB5   (MOSI, also read back from the TM1638)
+ * Uses any SPI peripheral as a slow, transmit or half duplex master. Which one
+ * follows from the configured pins (see SpiPins.h):
+ *   SCK  = default PA5 (a 3.3V only pin: never pull it up to 5V)
+ *   DATA = default PB5 (MOSI, also read back from the TM1638)
  * Select/strobe/load signals are ordinary GPIOs owned by each driver.
  *
  * This is separate from the SPI class because the displays need things it does
@@ -18,16 +19,22 @@
 
 #include <cstdint>
 #include <cstddef>
+#include <string>
+
+#include "Pin.h"
 
 class DisplayBus
 {
 public:
-    // Set up (or join) the bus.
+    // Set up the bus on these pins, or join the one already on them.
+    // Prints why and returns nullptr if the pins are not an SCK and MOSI pair of
+    // one SPI, or the pins or the SPI are not available.
+    // max_bits: largest frame the user sends, over 16 only SPI1 to 3 can do
     // open_drain: DATA is open drain with an external pullup to 5V (TM1638). Once
     //             any user asks for it the pin stays open drain for all of them.
     // exclusive:  the user has no select line, so nothing else may use the bus.
-    // returns nullptr if the channel or its pins are not available
-    static DisplayBus *attach(bool open_drain, bool exclusive);
+    static DisplayBus *attach(const std::string& sck, const std::string& mosi, int max_bits,
+                              bool open_drain, bool exclusive);
 
     // Take the bus and set the frame format. Call BEFORE asserting a select line:
     // changing mode moves the idle level of SCK.
@@ -48,15 +55,21 @@ public:
     void dma_done(bool ok);
 
 private:
-    DisplayBus() {}
+    DisplayBus(int spi) : spi_number(spi) {}
     bool setup();
+    bool join(bool open_drain, bool exclusive);
     void set_data_pin();
     void start(size_t n, bool rx);
     bool wait_for(uint32_t flag);
     bool finish(bool ok);
 
-    static DisplayBus *instance;
+    static DisplayBus *instances[];
 
+    int spi_number;
+    void *regs{nullptr};
+    Pin sck_pin, mosi_pin;
+    uint8_t sck_af{0}, mosi_af{0};
+    uint32_t prescaler{0};
     void *mutex{nullptr};
     void *done{nullptr};
     int users{0};

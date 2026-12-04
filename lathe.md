@@ -54,24 +54,45 @@ The `tm1638`, `max7219` and `st7920` displays can each be driven two ways, set
 with `interface` in their config section:
 
 * `bitbang` (the default): any free GPIO pins, the CPU toggles them.
-* `spi`: the SPI1 hardware (SPI channel 0) on header GE, clock on PA5 (pin 9)
-  and data on PB5 (pin 7). The `clock_pin`, `data_pin`, `clk` and `mosi`
-  settings are then not used. **Not yet tested on hardware.**
+* `spi`: SPI hardware. The clock and data pins are set with the same keys as for
+  `bitbang` (`clock_pin` and `data_pin`, or `clk` and `mosi`) and must be the
+  SCK and MOSI pins of one SPI peripheral, see below. Left out they are PA5 and
+  PB5, on header GE pins 9 and 7. **Not yet tested on hardware.**
 
-SPI channel 0 must not be used by anything else (for instance a max31855) when
-a display uses `spi`.
+### SPI pins
+
+| SPI | clock (SCK) | data (MOSI) |
+|-----|-------------|-------------|
+| 1 | PA5, PB3, PG11 | PA7, PB5, PD7 |
+| 2 | PA9, PA12, PB10, PB13, PD3, PI1 | PB15, PC1, PC3, PI3 |
+| 3 | PB3, PC10 | PB2, PB5, PC12, PD6 |
+| 4 | PE2, PE12 | PE6, PE14 |
+| 5 | PF7, PH6, PK0 | PF9, PF11, PJ10 |
+| 6 | PA5, PB3, PG13 | PA7, PB5, PG14 |
+
+These are what the STM32H745 offers; not all are brought out on every board, and
+some are used by something else (QSPI, SD card, the encoder on PJ10 ...), which
+is reported at startup. A pin that is not in the table, or a clock and data pin
+that are not on the same SPI, is an error and the display is not enabled. Where
+both pins fit several SPIs the lowest free one is used. The ST7920 needs SPI1, 2
+or 3.
+
+An SPI used by a display cannot be used by anything else (SPI1 is SPI channel 0,
+for instance for a max31855, and SPI4 drives the stepper drivers on Prime).
 
 With `bitbang`, TM1638 buttons are read with no internal pull on DIO, so the
 module (most have one) or an external resistor must pull it up.
 
 ### Wiring for `spi`
 
+* The examples below use the default pins.
 * PA5 is a 3.3V only pin. Never connect a 5V pullup to it, which some modules
   have on their clock line.
 * 5V displays want at least 3.5V for a logic high: put a 74AHCT125 (or similar
   3.3V to 5V buffer) on the clock and on the select lines.
 * TM1638: DIO is read back, so it connects directly to PB5 with an external
-  1.5K to 2.2K pullup to 5V. The strobe pin can be any GPIO.
+  1.5K to 2.2K pullup to 5V (any other data pin used must be 5V tolerant and
+  have nothing on the board that clamps it to 3.3V). The strobe pin can be any GPIO.
 * MAX7219: DIN connects to PB5, through the buffer unless a TM1638 shares the
   bus (PB5 is then open drain and already reaches 5V through the pullup).
 * ST7920: with a `cs` pin (RS on the module, active high) it can share the bus,
@@ -80,8 +101,9 @@ module (most have one) or an external resistor must pull it up.
 
 ### Sharing
 
-A TM1638 and MAX7219 modules can share PA5 and PB5, each with its own strobe or
-CS pin. The bus then runs at about 780KHz.
+A TM1638 and MAX7219 modules can share the clock and data pins (give both the
+same ones), each with its own strobe or CS pin. The bus runs below 1MHz, about
+780KHz on SPI1 to 3.
 
 ### ST7920 notes
 

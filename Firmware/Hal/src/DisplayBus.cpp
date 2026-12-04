@@ -1,6 +1,6 @@
 #include "DisplayBus.h"
 #include "Spi.h"
-#include "Pin.h"
+#include "SpiPins.h"
 #include "benchmark_timer.h"
 
 #include "stm32h7xx_hal.h"
@@ -12,19 +12,13 @@
 
 #include <cstdio>
 
-#define BUS_SPI             SPI1
-#define BUS_PORT_SCK        GPIOA
-#define BUS_PIN_SCK         GPIO_PIN_5
-#define BUS_PORT_DATA       GPIOB
-#define BUS_PIN_DATA        GPIO_PIN_5
+#define BUS_SPI             ((SPI_TypeDef *)regs)
 
 #define PACE_TIM            TIM7
 #define PACE_DMA_STREAM     DMA2_Stream0
 #define PACE_DMA_IRQn       DMA2_Stream0_IRQn
 
-// slowest prescaler, about 781kHz from the 200MHz kernel clock, which is inside
-// the 1MHz limit of the TM1638 and fine for the other two
-#define BUS_PRESCALER       256
+// the TM1638 limit, and fine for the other two. 200MHz / 256 = 781kHz on SPI1 to 3
 #define BUS_MAX_HZ          1000000U
 
 // ES0445: disabling the SPI right at end of transfer can truncate the last clock.
@@ -39,90 +33,196 @@
 
 static DMA_HandleTypeDef hdma;
 
-DisplayBus *DisplayBus::instance = nullptr;
+static GPIO_TypeDef *gpio_port(const Pin& pin)
+{
+    // the GPIO ports are evenly spaced
+    return (GPIO_TypeDef *)(GPIOA_BASE + (pin.get_gpioport() - 'A') * (GPIOB_BASE - GPIOA_BASE));
+}
 
-DisplayBus *DisplayBus::attach(bool open_drain, bool exclusive)
+DisplayBus *DisplayBus::instances[SpiPins::N_SPI] {};
+
+static SPI_TypeDef *peripheral(int spi)
+{
+    SPI_TypeDef *const p[SpiPins::N_SPI] {SPI1, SPI2, SPI3, SPI4, SPI5, SPI6};
+    return p[spi - 1];
+}
+
+static void enable_clock(int spi)
+{
+    switch(spi) {
+        case 1: __HAL_RCC_SPI1_CLK_ENABLE(); break;
+        case 2: __HAL_RCC_SPI2_CLK_ENABLE(); break;
+        case 3: __HAL_RCC_SPI3_CLK_ENABLE(); break;
+        case 4: __HAL_RCC_SPI4_CLK_ENABLE(); break;
+        case 5: __HAL_RCC_SPI5_CLK_ENABLE(); break;
+        case 6: __HAL_RCC_SPI6_CLK_ENABLE(); break;
+    }
+}
+
+static uint32_t kernel_clock(int spi)
+{
+    if(spi <= 3) return LL_RCC_GetSPIClockFreq(LL_RCC_SPI123_CLKSOURCE);
+    if(spi <= 5) return LL_RCC_GetSPIClockFreq(LL_RCC_SPI45_CLKSOURCE);
+    return LL_RCC_GetSPIClockFreq(LL_RCC_SPI6_CLKSOURCE);
+}
+
+// checks a configured pin can be this SPI signal, without allocating it
+static bool check_pin(const std::string& name, SpiPins::Role role, char& port, uint16_t& pin)
+{
+    const char *signal = role == SpiPins::SCK ? "clock (SCK)" : "data (MOSI)";
+    size_t pos;
+    if(!Pin::parse_pin(name, port, pin, pos) || !SpiPins::is_valid(role, port, pin)) {
+        printf("ERROR: DisplayBus: %s is not an SPI %s pin. Valid pins: %s\n",
+               name.c_str(), signal, SpiPins::list(role).c_str());
+        return false;
+    }
+    if(name.find('!', pos + 1) != std::string::npos) {
+        printf("ERROR: DisplayBus: the SPI %s pin %s cannot be inverted\n", signal, name.c_str());
+        return false;
+    }
+    return true;
+}
+
+DisplayBus *DisplayBus::attach(const std::string& sck, const std::string& mosi, int max_bits,
+                               bool open_drain, bool exclusive)
 {
     // only called while modules are being configured, which is single threaded
-    if(instance == nullptr) {
-        DisplayBus *bus = new DisplayBus();
-        if(!bus->setup()) {
-            delete bus;
-            return nullptr;
-        }
-        instance = bus;
+    char sck_port, mosi_port;
+    uint16_t sck_num, mosi_num;
+    if(!check_pin(sck, SpiPins::SCK, sck_port, sck_num)) return nullptr;
+    if(!check_pin(mosi, SpiPins::MOSI, mosi_port, mosi_num)) return nullptr;
 
-    } else if(exclusive || instance->exclusive) {
-        printf("ERROR: DisplayBus: a display without a select pin cannot share the SPI bus\n");
+    // the SPIs that have both pins, and can send frames this large
+    bool candidate[SpiPins::N_SPI + 1] {};
+    bool same_spi = false, usable = false;
+    for (int n = 1; n <= SpiPins::N_SPI; ++n) {
+        if(SpiPins::alternate_function(n, SpiPins::SCK, sck_port, sck_num) < 0
+           || SpiPins::alternate_function(n, SpiPins::MOSI, mosi_port, mosi_num) < 0) continue;
+        same_spi = true;
+        candidate[n] = max_bits <= 16 || IS_SPI_HIGHEND_INSTANCE(peripheral(n));
+        usable = usable || candidate[n];
+    }
+    if(!same_spi) {
+        printf("ERROR: DisplayBus: %s and %s are not on the same SPI. SCK pins: %s MOSI pins: %s\n",
+               sck.c_str(), mosi.c_str(), SpiPins::list(SpiPins::SCK).c_str(), SpiPins::list(SpiPins::MOSI).c_str());
+        return nullptr;
+    }
+    if(!usable) {
+        printf("ERROR: DisplayBus: this display needs %d bit frames, which only SPI1, 2 and 3 can send, %s and %s are not on one of those\n",
+               max_bits, sck.c_str(), mosi.c_str());
         return nullptr;
     }
 
-    ++instance->users;
-    instance->exclusive = exclusive;
-    if(open_drain && !instance->open_drain) {
-        instance->open_drain = true;
-        instance->set_data_pin();
+    // join the bus already on exactly these pins
+    for (int n = 1; n <= SpiPins::N_SPI; ++n) {
+        DisplayBus *bus = instances[n - 1];
+        if(bus == nullptr || !candidate[n]) continue;
+        if(bus->sck_pin.get_gpioport() == sck_port && bus->sck_pin.get_gpiopin() == sck_num
+           && bus->mosi_pin.get_gpioport() == mosi_port && bus->mosi_pin.get_gpiopin() == mosi_num) {
+            return bus->join(open_drain, exclusive) ? bus : nullptr;
+        }
     }
-    return instance;
+
+    // allocating them reports black listed pins and pins used by something else
+    Pin s, m;
+    if(!s.from_string(sck)) return nullptr;
+    if(!m.from_string(mosi)) {
+        s.deinit();
+        return nullptr;
+    }
+
+    for (int n = 1; n <= SpiPins::N_SPI; ++n) {
+        if(!candidate[n] || instances[n - 1] != nullptr) continue;
+
+        DisplayBus *bus = new DisplayBus(n);
+        bus->sck_pin = s;
+        bus->mosi_pin = m;
+        bus->sck_af = SpiPins::alternate_function(n, SpiPins::SCK, sck_port, sck_num);
+        bus->mosi_af = SpiPins::alternate_function(n, SpiPins::MOSI, mosi_port, mosi_num);
+        if(!bus->setup()) {
+            delete bus;
+            continue;
+        }
+        instances[n - 1] = bus;
+        bus->join(open_drain, exclusive);
+        return bus;
+    }
+
+    printf("ERROR: DisplayBus: no SPI is free for %s and %s\n", sck.c_str(), mosi.c_str());
+    s.deinit();
+    m.deinit();
+    return nullptr;
+}
+
+bool DisplayBus::join(bool od, bool excl)
+{
+    if(users > 0 && (excl || exclusive)) {
+        printf("ERROR: DisplayBus: a display without a select pin cannot share the SPI bus\n");
+        return false;
+    }
+
+    ++users;
+    exclusive = excl;
+    if(od && !open_drain) {
+        open_drain = true;
+        set_data_pin();
+    }
+    return true;
 }
 
 bool DisplayBus::setup()
 {
-    uint32_t hz = LL_RCC_GetSPIClockFreq(LL_RCC_SPI123_CLKSOURCE) / BUS_PRESCALER;
+    regs = peripheral(spi_number);
+
+    // smallest divider (2 to 256) that is slow enough
+    uint32_t source = kernel_clock(spi_number);
+    while(prescaler < 7 && (source >> (prescaler + 1)) > BUS_MAX_HZ) ++prescaler;
+    uint32_t hz = source >> (prescaler + 1);
     if(hz == 0 || hz > BUS_MAX_HZ) {
-        printf("ERROR: DisplayBus: SPI clock of %lu hz is not usable\n", hz);
+        printf("ERROR: DisplayBus: SPI%d clock of %lu hz is not usable\n", spi_number, hz);
         return false;
     }
-
-    if(Pin::is_allocated('A', 5) || Pin::is_allocated('B', 5)) {
-        printf("ERROR: DisplayBus: PA5 (SCK) or PB5 (MOSI) is already in use\n");
-        return false;
-    }
-
-    if(!SPI::reserve(0)) {
-        printf("ERROR: DisplayBus: SPI channel 0 is already in use\n");
-        return false;
-    }
-
-    Pin::set_allocated('A', 5);
-    Pin::set_allocated('B', 5);
 
     mutex = xSemaphoreCreateMutex();
     done = xSemaphoreCreateBinary();
-    if(mutex == nullptr || done == nullptr) return false;
+    // reserve last, it cannot be undone
+    if(mutex == nullptr || done == nullptr || !SPI::reserve(spi_number)) {
+        if(mutex != nullptr) vSemaphoreDelete((SemaphoreHandle_t)mutex);
+        if(done != nullptr) vSemaphoreDelete((SemaphoreHandle_t)done);
+        return false;
+    }
 
-    __HAL_RCC_SPI1_CLK_ENABLE();
-    __HAL_RCC_GPIOA_CLK_ENABLE();
-    __HAL_RCC_GPIOB_CLK_ENABLE();
+    enable_clock(spi_number);
 
     // set the format before handing the pins to the SPI so they start at a known level
     if(!begin(8, 0, false)) return false;
     end();
 
     GPIO_InitTypeDef gpio{0};
-    gpio.Pin = BUS_PIN_SCK;
+    gpio.Pin = 1 << sck_pin.get_gpiopin();
     gpio.Mode = GPIO_MODE_AF_PP;
     gpio.Pull = GPIO_NOPULL;
     gpio.Speed = GPIO_SPEED_FREQ_MEDIUM;
-    gpio.Alternate = GPIO_AF5_SPI1;
-    HAL_GPIO_Init(BUS_PORT_SCK, &gpio);
+    gpio.Alternate = sck_af;
+    HAL_GPIO_Init(gpio_port(sck_pin), &gpio);
     set_data_pin();
 
-    printf("DEBUG: DisplayBus: SPI1 at %lu hz\n", hz);
+    printf("DEBUG: DisplayBus: SPI%d at %lu hz, SCK %s, MOSI %s\n", spi_number, hz,
+           sck_pin.to_string().c_str(), mosi_pin.to_string().c_str());
     return true;
 }
 
 void DisplayBus::set_data_pin()
 {
     GPIO_InitTypeDef gpio{0};
-    gpio.Pin = BUS_PIN_DATA;
+    gpio.Pin = 1 << mosi_pin.get_gpiopin();
     // no internal pull in open drain mode: it would pull towards 3.3V against the
     // external 5V pullup
     gpio.Mode = open_drain ? GPIO_MODE_AF_OD : GPIO_MODE_AF_PP;
     gpio.Pull = GPIO_NOPULL;
     gpio.Speed = GPIO_SPEED_FREQ_MEDIUM;
-    gpio.Alternate = GPIO_AF5_SPI1;
-    HAL_GPIO_Init(BUS_PORT_DATA, &gpio);
+    gpio.Alternate = mosi_af;
+    HAL_GPIO_Init(gpio_port(mosi_pin), &gpio);
 }
 
 bool DisplayBus::begin(int bits, int mode, bool lsb_first)
@@ -134,7 +234,7 @@ bool DisplayBus::begin(int bits, int mode, bool lsb_first)
     BUS_SPI->CR1 = SPI_CR1_SSI; // must be high before MASTER is set with software NSS
 
     // CRC is unused but ES0445 wants CRCSIZE no smaller than the data size
-    BUS_SPI->CFG1 = (7UL << SPI_CFG1_MBR_Pos) // divide by 256
+    BUS_SPI->CFG1 = (prescaler << SPI_CFG1_MBR_Pos)
                     | ((uint32_t)(bits - 1) << SPI_CFG1_CRCSIZE_Pos)
                     | ((uint32_t)(bits - 1) << SPI_CFG1_DSIZE_Pos);
 
@@ -163,7 +263,7 @@ void DisplayBus::start(size_t n, bool rx)
 
 bool DisplayBus::wait_for(uint32_t flag)
 {
-    // a frame takes about 31us at most, so this only expires if something is broken
+    // a frame takes about 62us at most, so this only expires if something is broken
     TickType_t st = xTaskGetTickCount();
     while((BUS_SPI->SR & flag) == 0) {
         if((xTaskGetTickCount() - st) > pdMS_TO_TICKS(BUS_TIMEOUT_MS)) return false;

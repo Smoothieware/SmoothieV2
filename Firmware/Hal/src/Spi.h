@@ -36,9 +36,10 @@ public:
 
     static int get_n_channels() { return 2; }
 
-    // Hand a channel over to another driver (see DisplayBus.h). Fails if the
-    // channel is already initialized here; init() fails once it is reserved.
-    static bool reserve(int channel);
+    // Hand an SPI peripheral (1-6) over to another driver (see DisplayBus.h). Fails
+    // if a channel of this class is already using it; init() of that channel fails
+    // once it is reserved.
+    static bool reserve(int peripheral);
 	static SPI *spi_channel[2];
 
 private:

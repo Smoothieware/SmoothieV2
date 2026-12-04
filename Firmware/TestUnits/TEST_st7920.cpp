@@ -29,11 +29,13 @@ enable = true \n\
 "
 #ifdef ST7920_SPI
 "interface = spi \n"
+"clk = PA5 \n"
+"mosi = PB5 \n"
+#else
+"clk = PJ7 \n"
+"mosi = PE8 \n"
 #endif
-"\
-clk = PJ7 \n\
-mosi = PE8 \n\
-";
+;
 
 REGISTER_TEST(ST7920, run_tests)
 {

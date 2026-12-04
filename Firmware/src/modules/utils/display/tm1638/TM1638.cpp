@@ -31,7 +31,8 @@ clock_pin = PJ11
 data_pin = PJ6         # add 'o' for open drain with an external pullup to 5V
 strobe_pin = PJ9
 
-# hardware SPI1: clock is PA5 and data is PB5, only the strobe pin is free
+# hardware SPI: clock_pin and data_pin must be SCK and MOSI of one SPI
+# (see lathe.md), PA5 and PB5 if left out
 [tm1638]
 enable = true
 interface = spi        # NOTE not yet tested on hardware
@@ -124,7 +125,9 @@ bool TM1638::configure(ConfigReader& cr)
 
     if(use_spi) {
         // STB selects the chip, so the bus can be shared. DIO is bidirectional
-        bus = DisplayBus::attach(true, false);
+        // the pins must be SCK and MOSI of one SPI, which attach() checks
+        bus = DisplayBus::attach(cr.get_string(m, clock_pin_key, "PA5"),
+                                 cr.get_string(m, data_pin_key, "PB5"), 8, true, false);
         if(bus == nullptr) {
             printf("ERROR: TM1638-configure - hardware SPI is not available\n");
             return false;

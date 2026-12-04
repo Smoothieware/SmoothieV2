@@ -112,9 +112,10 @@ bool MAX7219::configure(ConfigReader& cr)
     }
 
     if(interface == "spi") {
-        // clk and din are fixed to PA5 and PB5. The bus can be shared as the
+        // clk and mosi must be SCK and MOSI of one SPI. The bus can be shared as the
         // MAX7219 only takes in data when CS rises
-        bus = DisplayBus::attach(false, false);
+        bus = DisplayBus::attach(cr.get_string(m, clk_pin_key, "PA5"),
+                                 cr.get_string(m, mosi_pin_key, "PB5"), 8, false, false);
         if(bus == nullptr) {
             printf("ERROR: config_max7219: hardware SPI is not available\n");
             return false;
@@ -393,7 +394,8 @@ enable = true
 clk = PJ7
 mosi = PE8
 
-# hardware SPI1: clk is PA5 and din is PB5, clk and mosi are not used
+# hardware SPI: clk and mosi must be SCK and MOSI of one SPI (see lathe.md),
+# PA5 and PB5 if left out
 # NOTE not yet tested on hardware. The MAX7219 runs from 5V and wants 3.5V logic
 # highs, so buffer CLK, DIN and CS with a 74AHCT125 or similar. If the bus is
 # shared with a TM1638, PB5 is open drain and keeps its pullup to 5V

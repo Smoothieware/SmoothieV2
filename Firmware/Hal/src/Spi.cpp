@@ -120,12 +120,19 @@ SPI::SPI(int channel)
     mutex= xSemaphoreCreateMutex();
 }
 
-bool SPI::reserve(int channel)
+bool SPI::reserve(int peripheral)
 {
-    SPI *spi = getInstance(channel);
-    if(spi == nullptr || spi->_valid) return false;
-    spi->_reserved = true;
-    return true;
+    static SPI_TypeDef *const channels[] {SPI1x, SPI2x}; // as used by init()
+    SPI_TypeDef *const all[] {SPI1, SPI2, SPI3, SPI4, SPI5, SPI6};
+    if(peripheral < 1 || peripheral > 6) return false;
+
+    for (int channel = 0; channel < get_n_channels(); ++channel) {
+        if(channels[channel] != all[peripheral - 1]) continue;
+        SPI *spi = getInstance(channel);
+        if(spi == nullptr || spi->_valid) return false;
+        spi->_reserved = true;
+    }
+    return true; // nothing here uses the other peripherals
 }
 
 bool SPI::init(int bits, int mode, int frequency)

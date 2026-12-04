@@ -81,10 +81,13 @@ enable = true \n\
 "
 #ifdef TM1638_SPI
 "interface = spi \n"
+"clock_pin = PA5 \n"
+"data_pin = PB5 \n"
+#else
+"clock_pin = PJ11 \n"
+"data_pin = PJ6 \n"
 #endif
 "\
-clock_pin = PJ11 \n\
-data_pin = PJ6\n\
 strobe_pin = PJ9 \n\
 ";
 
