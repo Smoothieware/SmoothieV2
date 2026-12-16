@@ -171,7 +171,7 @@ char MPG::get_target_letter() const
             if(axis >= X_AXIS && axis <= Z_AXIS) return 'X' + axis;
             if(axis >= A_AXIS && axis <= C_AXIS) return 'A' + axis - A_AXIS;
             return 0;
-        case FEEDRATE_TARGET: return 'F';
+        case FEEDRATE_TARGET: return 'P';
         case SPINDLE_TARGET: return 'S';
         default: return 0;
     }
@@ -188,14 +188,14 @@ float& MPG::get_per_pulse()
 }
 
 // set the amount to change per pulse via a M922 code,
-// the argument is the axis (XYZABC) for a distance in mm, F for the feedrate percentage, or S for the spindle speed
+// the argument is the axis (XYZABC) for a distance in mm, P for the feedrate percentage, or S for the spindle speed
 // when shared, this also selects what the MPG controls
 bool MPG::set_ppmm(GCode& gcode, OutputStream& os)
 {
     char a;
     if(shared) {
         if(gcode.get_num_args() > 1) {
-            os.printf("only one axis, F or S can be specified\n");
+            os.printf("only one axis, P or S can be specified\n");
             return false;
         }
 
@@ -210,10 +210,10 @@ bool MPG::set_ppmm(GCode& gcode, OutputStream& os)
         else if(gcode.has_arg('A')) { a = 'A'; axis = A_AXIS; target = AXIS_TARGET; }
         else if(gcode.has_arg('B')) { a = 'B'; axis = B_AXIS; target = AXIS_TARGET; }
         else if(gcode.has_arg('C')) { a = 'C'; axis = C_AXIS; target = AXIS_TARGET; }
-        else if(gcode.has_arg('F')) { a = 'F'; target = FEEDRATE_TARGET; }
+        else if(gcode.has_arg('P')) { a = 'P'; target = FEEDRATE_TARGET; }
         else if(gcode.has_arg('S')) { a = 'S'; target = SPINDLE_TARGET; }
         else {
-            os.printf("Arg must be one of XYZABCFS");
+            os.printf("Arg must be one of XYZABCPS");
             return false;
         }
 
@@ -350,7 +350,7 @@ void MPG::check_encoder()
     # then an axis is enabled by setting the mmperpulse with M922 X0.01
     # it can be disabled with M922 and no arguments
     # otherwise it stays enabled until a different axis is enabled
-    # shared can also control the feedrate override with M922 F1 (percent per pulse, sent as M220),
+    # shared can also control the feedrate override with M922 P1 (percent per pulse, sent as M220),
     # or the spindle speed with M922 S10 (S value per pulse, sent as M3)
 
     OR (can be used with either of the above) dedicated wheels for the feedrate override and the spindle speed
