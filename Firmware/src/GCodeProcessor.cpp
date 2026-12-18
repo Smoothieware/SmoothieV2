@@ -56,11 +56,17 @@ bool GCodeProcessor::parse(const char *line, GCodes_t& gcodes)
 
     // deal with line numbers and checksums before we parse
     if(*p == 'N') {
-        char *pp;
+        char *pp= nullptr;
 
         // Get linenumber
         if(p+1 != eos) {
             ln = strtol(p + 1, &pp, 10);
+        }
+
+        // if no digits after N then error
+        if(pp == nullptr || pp == p+1) {
+            gcodes.clear();
+            return false;
         }
 
         // get checksum
@@ -174,7 +180,7 @@ bool GCodeProcessor::parse(const char *line, GCodes_t& gcodes)
         }
 
         // process the parameter word
-        if(!isdigit(*p) && *p != '-' && *p != '.') {
+        if(!isdigit(*p) && *p != '-' && *p != '+' && *p != '.') {
             // this is an error
             gc.set_error("Illegal parameter word");
             gcodes.push_back(gc);

@@ -26,6 +26,7 @@
 #include "task.h"
 
 #include <stdlib.h>
+#include <malloc.h>
 #include <string.h>
 
 extern const Diskio_drvTypeDef  SD_Driver;
@@ -143,44 +144,20 @@ DSTATUS SD_status(BYTE lun)
     return SD_CheckStatus(lun);
 }
 
-/**
-  * @brief  Reads Sector(s)
-  * @param  lun : not used
-  * @param  *buff: Data buffer to store read data
-  * @param  sector: Sector address (LBA)
-  * @param  count: Number of sectors to read (1..128)
-  * @retval DRESULT: Operation result
-  */
-DRESULT SD_read(BYTE lun, BYTE *buff, DWORD sector, UINT count)
+/* DMA read into a buffer which must own whole 32 byte D-cache lines */
+static DRESULT SD_read_dma(uint32_t *buff, DWORD sector, UINT count)
 {
     DRESULT res = RES_ERROR;
     uint16_t event;
     uint32_t timer;
-#if (ENABLE_SD_DMA_CACHE_MAINTENANCE == 1)
-    uint32_t alignedAddr;
-#endif
-    uint32_t *aligned_buffer = (uint32_t*)buff;
-    int32_t cbRead = 0;
-
-    // DMA needs to be on aligned 32bit boundaries
-    if(((uint32_t)buff & 0x03) != 0) {
-        // unaligned buffer is not ok
-        cbRead = count * FF_MAX_SS;
-        aligned_buffer = (uint32_t *)malloc(cbRead);
-        if (aligned_buffer == NULL) {
-            return RES_ERROR;
-        }
-    }
 
 #if (ENABLE_SD_DMA_CACHE_MAINTENANCE == 1)
     // make sure cache is flushed and invalidated so when DMA updates the RAM
     // from reading the peripheral the CPU then reads the new data
-    SCB_CleanInvalidateDCache_by_Addr((uint32_t *)((uint32_t)aligned_buffer & ~0x1f),
-                                      ((uint32_t)((uint8_t *)aligned_buffer + (count * FF_MAX_SS) + 0x1f) & ~0x1f) -
-                                      ((uint32_t)aligned_buffer & ~0x1f));
+    SCB_CleanInvalidateDCache_by_Addr(buff, count * FF_MAX_SS);
 #endif
 
-    if(BSP_SD_ReadBlocks_DMA(0, aligned_buffer,
+    if(BSP_SD_ReadBlocks_DMA(0, buff,
                              (uint32_t) (sector),
                              count) == BSP_ERROR_NONE) {
         /* wait for a message from the queue or a timeout */
@@ -192,9 +169,8 @@ DRESULT SD_read(BYTE lun, BYTE *buff, DWORD sector, UINT count)
                     if (BSP_SD_GetCardState(0) == SD_TRANSFER_OK) {
                         res = RES_OK;
 #if (ENABLE_SD_DMA_CACHE_MAINTENANCE == 1)
-                        // invalidate again just in case some other thread touched the cache
-                        alignedAddr = (uint32_t)aligned_buffer & ~0x1F;
-                        SCB_InvalidateDCache_by_Addr((uint32_t*)alignedAddr, count * BLOCKSIZE + ((uint32_t)aligned_buffer - alignedAddr));
+                        // invalidate again in case the cache speculatively reloaded the lines
+                        SCB_InvalidateDCache_by_Addr(buff, count * FF_MAX_SS);
 #endif
                         break;
                     }
@@ -203,11 +179,44 @@ DRESULT SD_read(BYTE lun, BYTE *buff, DWORD sector, UINT count)
         }
     }
 
-    // we need to copy the aligned buffer to the requested buffer
-    if(cbRead != 0) {
-        memcpy(buff, aligned_buffer, cbRead);
-        free(aligned_buffer);
+    return res;
+}
+
+/**
+  * @brief  Reads Sector(s)
+  * @param  lun : not used
+  * @param  *buff: Data buffer to store read data
+  * @param  sector: Sector address (LBA)
+  * @param  count: Number of sectors to read (1..128)
+  * @retval DRESULT: Operation result
+  */
+DRESULT SD_read(BYTE lun, BYTE *buff, DWORD sector, UINT count)
+{
+    // DMA straight into the caller's buffer only if it starts on a cache line,
+    // otherwise a line shared with other variables can corrupt the data
+    if(((uint32_t)buff & 0x1f) == 0) {
+        return SD_read_dma((uint32_t *)buff, sector, count);
     }
+
+    // go through an aligned buffer, one sector at a time if memory is short
+    UINT n = count;
+    uint8_t *tmp = (uint8_t *)memalign(32, n * FF_MAX_SS);
+    if(tmp == NULL) {
+        n = 1;
+        tmp = (uint8_t *)memalign(32, FF_MAX_SS);
+        if(tmp == NULL) {
+            return RES_ERROR;
+        }
+    }
+
+    DRESULT res = RES_OK;
+    for(UINT i = 0; i < count && res == RES_OK; i += n) {
+        res = SD_read_dma((uint32_t *)tmp, sector + i, n);
+        if(res == RES_OK) {
+            memcpy(buff + i * FF_MAX_SS, tmp, n * FF_MAX_SS);
+        }
+    }
+    free(tmp);
 
     return res;
 }

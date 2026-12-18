@@ -1,5 +1,6 @@
 /**
- * code to talk to a Max7219 driving an 8 digit 7 segment display via Soft SPI
+ * code to talk to a Max7219 driving an 8 digit 7 segment display, bit banged or
+ * using hardware SPI
  * Ported from the example for pico...
  */
 
@@ -7,10 +8,13 @@
 #include "ConfigReader.h"
 #include "Pin.h"
 #include "benchmark_timer.h"
+#include "DisplayBus.h"
 
 #include "FreeRTOS.h"
 #include "task.h"
 #include "semphr.h"
+
+#include <cstring>
 
 const uint8_t CMD_NOOP = 0;
 const uint8_t CMD_DIGIT0 = 1; // Goes up to 8, for each line, 0 is on the right
@@ -20,12 +24,20 @@ const uint8_t CMD_SCANLIMIT = 11;
 const uint8_t CMD_SHUTDOWN = 12;
 const uint8_t CMD_DISPLAYTEST = 15;
 
+const uint8_t CHAR_MINUS = 0x0A; // code B font
+const uint8_t CHAR_BLANK = 0x0F;
+const uint8_t DECIMAL_POINT = 0x80;
+
+// noise on the wires can corrupt any register, so everything is rewritten this often
+#define REFRESH_MS 1000
+
 
 #define enable_key "enable"
 #define clk_pin_key "clk"
 #define mosi_pin_key "mosi"
 #define cs_pin_key "cs"
 #define cascaded_key "cascaded"
+#define interface_key "interface"
 
 REGISTER_MODULE(MAX7219, MAX7219::create)
 
@@ -75,9 +87,40 @@ bool MAX7219::configure(ConfigReader& cr)
 
     // if displays are cascaded or need individual cs pins
     cascaded = cr.get_int(m, cascaded_key, 0);
-    if(cascaded != 0 && cascaded < 2) {
-        printf("ERROR: config_max7219: cascaded must be 0 or >1\n");
+    if(cascaded != 0 && (cascaded < 2 || cascaded > MAX_DISPLAYS)) {
+        printf("ERROR: config_max7219: cascaded must be 0 or 2 to %d\n", MAX_DISPLAYS);
         return false;
+    }
+
+    std::string interface = cr.get_string(m, interface_key, "bitbang");
+    if(interface != "bitbang" && interface != "spi") {
+        printf("ERROR: config_max7219: interface must be bitbang or spi, not %s\n", interface.c_str());
+        return false;
+    }
+
+    if(cascaded != 0) {
+        // just one cs pin for all displays
+        std::string cs_pin = cr.get_string(m, cs_pin_key, "nc");
+        Pin *cs = new Pin(cs_pin.c_str(), Pin::AS_OUTPUT_ON); // set high on creation
+        if(!cs->connected()) {
+            printf("ERROR: config_max7219: cascaded mode requires a cs pin to be defined\n");
+            delete cs;
+            return false;
+        }
+        cs_list.push_back(cs);
+        printf("DEBUG: config_max7219: cascaded cs pin: %s\n", cs->to_string().c_str());
+    }
+
+    if(interface == "spi") {
+        // clk and mosi must be SCK and MOSI of one SPI. The bus can be shared as the
+        // MAX7219 only takes in data when CS rises
+        bus = DisplayBus::attach(cr.get_string(m, clk_pin_key, "PA5"),
+                                 cr.get_string(m, mosi_pin_key, "PB5"), 8, false, false);
+        if(bus == nullptr) {
+            printf("ERROR: config_max7219: hardware SPI is not available\n");
+            return false;
+        }
+        return true;
     }
 
     std::string clk_pin = cr.get_string(m, clk_pin_key, "nc");
@@ -96,17 +139,6 @@ bool MAX7219::configure(ConfigReader& cr)
     }
     printf("DEBUG: config_max7219: spi mosi pin: %s\n", mosi->to_string().c_str());
 
-    if(cascaded != 0) {
-        // just one cs pin for all displays
-        std::string cs_pin = cr.get_string(m, cs_pin_key, "nc");
-        Pin *cs = new Pin(cs_pin.c_str(), Pin::AS_OUTPUT_ON); // set high on creation
-        if(!cs->connected()) {
-            printf("ERROR: config_max7219: cascaded mode requires a cs pin to be defined\n");
-            return false;
-        }
-        cs_list.push_back(cs);
-        printf("DEBUG: config_max7219: cascaded cs pin: %s\n", cs->to_string().c_str());
-    }
     return true;
 }
 
@@ -117,9 +149,15 @@ int MAX7219::add_instance(const char *cs_pin)
         return -1;
     }
 
+    if((int)cs_list.size() >= MAX_DISPLAYS) {
+        printf("ERROR: max7219.add_instance(): only %d displays are supported\n", MAX_DISPLAYS);
+        return -1;
+    }
+
     Pin *cs = new Pin(cs_pin, Pin::AS_OUTPUT_ON); // set high on creation
     if(!cs->connected()) {
         printf("ERROR: max7219.add_instance(): spi cs pin %s is invalid\n", cs_pin);
+        delete cs;
         return -1;
     }
     int id = cs_list.size();
@@ -149,22 +187,15 @@ void MAX7219::unlock()
     }
 }
 
-// use benchmark timer as it has the resolution needed
-static inline void wait_ns(uint32_t ns)
-{
-    uint32_t st = benchmark_timer_start();
-    while(benchmark_timer_as_ns(benchmark_timer_elapsed(st)) < ns) ;
-}
-
 void MAX7219::spi_write(uint16_t v)
 {
     for (int b = 15; b >= 0; --b) {
         mosi->set(((v >> b) & 0x01) != 0);
-        wait_ns(25);
+        benchmark_timer_wait_ns(25);
         clk->set(true);
-        wait_ns(50);
+        benchmark_timer_wait_ns(50);
         clk->set(false);
-        wait_ns(50);
+        benchmark_timer_wait_ns(50);
     }
 }
 
@@ -175,33 +206,79 @@ void MAX7219::cs_select(int id, bool flg)
 }
 
 // write to specified display, the other displays get NOP
+// All words are sent within one CS low period and are latched when it rises
 void MAX7219::write_register_to(int disp, uint8_t reg, uint8_t data)
 {
-    cs_select(0, true);
-    wait_ns(25);
-    for (int i = cascaded - 1; i >= 0; --i) {
-        if(disp == i) {
-            spi_write((reg << 8) | data);
-        } else {
-            spi_write(CMD_NOOP);
+    // the first word sent ends up in the display furthest along the chain
+    uint8_t buf[MAX_DISPLAYS * 2];
+    size_t n = 0;
+    int chain = cascaded > 0 ? cascaded : 1;
+    for (int i = chain - 1; i >= 0; --i) {
+        bool us = cascaded == 0 || disp == i;
+        buf[n++] = us ? reg : CMD_NOOP;
+        buf[n++] = us ? data : 0;
+    }
+
+    // SPI mode 0, MSB first. Take the bus before selecting
+    if(bus != nullptr && !bus->begin(8, 0, false)) return;
+
+    cs_select(disp, true);
+    benchmark_timer_wait_ns(50);
+    if(bus != nullptr) {
+        bus->write(buf, n);
+    } else {
+        for (size_t i = 0; i < n; i += 2) {
+            spi_write((buf[i] << 8) | buf[i + 1]);
         }
     }
-    wait_ns(50);
-    cs_select(0, false);
-    wait_ns(50);
+    benchmark_timer_wait_ns(50);
+    cs_select(disp, false);
+    benchmark_timer_wait_ns(50); // minimum CS high time
+
+    if(bus != nullptr) bus->end();
 }
 
 void MAX7219::write_register(int id, uint8_t reg, uint8_t data)
 {
-    if(cascaded > 0) {
-        if(id >= cascaded) return;
-        write_register_to(id, reg, data);
-    } else {
-        if(id < 0 || id >= (int)cs_list.size()) return;
-        cs_select(id, true);
-        spi_write((reg << 8) | data);
-        cs_select(id, false);
-        wait_ns(50);
+    if(id < 0 || id >= count()) return;
+    write_register_to(id, reg, data);
+}
+
+// all the setup registers, safe to repeat while the display is running
+void MAX7219::write_control(int id)
+{
+    write_register(id, CMD_DISPLAYTEST, 0);
+    write_register(id, CMD_SCANLIMIT, NDIGITS - 1);
+    write_register(id, CMD_DECODEMODE, 255);
+    write_register(id, CMD_BRIGHTNESS, 8);
+    write_register(id, CMD_SHUTDOWN, 1);
+}
+
+// update the digits that differ from what the display already shows
+void MAX7219::write_digits(int id, const uint8_t *digits)
+{
+    if(id < 0 || id >= count()) return;
+    refresh_if_due();
+    for (int i = 0; i < NDIGITS; ++i) {
+        if(!inited || shadow[id][i] != digits[i]) {
+            shadow[id][i] = digits[i];
+            write_register(id, CMD_DIGIT0 + i, digits[i]);
+        }
+    }
+}
+
+void MAX7219::refresh_if_due()
+{
+    if(!inited) return;
+    uint32_t now = xTaskGetTickCount();
+    if(now - last_refresh < pdMS_TO_TICKS(REFRESH_MS)) return;
+    last_refresh = now;
+
+    for (int i = 0; i < count(); ++i) {
+        write_control(i);
+        for (int d = 0; d < NDIGITS; ++d) {
+            write_register(i, CMD_DIGIT0 + d, shadow[i][d]);
+        }
     }
 }
 
@@ -211,112 +288,121 @@ void MAX7219::write_register(int id, uint8_t reg, uint8_t data)
 // otherwise blanks
 void MAX7219::display_int(int id, int32_t num, bool leading_zeros)
 {
-    int digit = 0;
-    if(num == 0) {
-        if(leading_zeros) {
-            for (int i = 0; i < 8; i++) {
-                write_register(id, CMD_DIGIT0 + i, 0);
-            }
-        } else {
-            write_register(id, CMD_DIGIT0, 0);
-        }
-        return;
-    }
-
-    int ndigits = 8;
+    uint8_t digits[NDIGITS];
+    int ndigits = NDIGITS;
+    // unsigned so that the most negative number can be negated
+    uint32_t n = num;
     if(num < 0) {
-        num = -num;
-        write_register(id, CMD_DIGIT0 + 7, 0b1010); // display -
+        n = -n;
+        digits[7] = CHAR_MINUS;
         ndigits = 7;
     }
-    while (num && digit < ndigits) {
-        // start at right most digit and work to the left
-        write_register(id, CMD_DIGIT0 + digit, num % 10);
-        num /= 10;
-        digit++;
-    }
 
-    if(digit < 8) {
-        for (int i = digit; i < ndigits; i++) {
-            write_register(id, CMD_DIGIT0 + i, leading_zeros ? 0 : 0x0F);
+    for (int i = 0; i < ndigits; i++) {
+        // start at right most digit and work to the left, zero still shows one 0
+        if(n != 0 || i == 0 || leading_zeros) {
+            digits[i] = n % 10;
+            n /= 10;
+        } else {
+            digits[i] = CHAR_BLANK;
         }
     }
+    write_digits(id, digits);
 }
 
 // display a float to 3dp
 void MAX7219::display_float3(int id, float num)
 {
-    int ndigits = 8;
+    uint8_t digits[NDIGITS];
+    int ndigits = NDIGITS;
     if(num < 0) {
         num = -num;
-        write_register(id, CMD_DIGIT0 + 7, 0b1010); // display -
+        digits[7] = CHAR_MINUS;
         ndigits = 7;
     }
+
+    // 5 integer digits, or 4 with a sign. Rather than silently dropping the top
+    // digits show dashes when it does not fit (also catches NaN)
+    if(!(num < (ndigits == NDIGITS ? 99999.999F : 9999.999F))) {
+        memset(digits, CHAR_MINUS, sizeof(digits));
+        write_digits(id, digits);
+        return;
+    }
+
     float f = num + 0.00055555F; // round up 3dp
     int32_t fi = f * 1000; // take 3 dp and truncate
 
-    // left most 3 digits are fraction
+    // right most 3 digits are the fraction
     for (int i = 0; i < 3; ++i) {
-        write_register(id, CMD_DIGIT0 + i, fi % 10);
+        digits[i] = fi % 10;
         fi /= 10;
     }
 
     // next digit has decimal point
-    write_register(id, CMD_DIGIT0 + 3, (fi % 10) | 0x80);
+    digits[3] = (fi % 10) | DECIMAL_POINT;
     fi /= 10;
 
     for (int i = 4; i < ndigits; ++i) {
         if(fi == 0) {
             // blank rest of digits
-            write_register(id, CMD_DIGIT0 + i, 0x0F);
+            digits[i] = CHAR_BLANK;
         } else {
-            write_register(id, CMD_DIGIT0 + i, fi % 10);
+            digits[i] = fi % 10;
             fi /= 10;
         }
     }
+    write_digits(id, digits);
 }
 
 // blanks display
 void MAX7219::clear(int id)
 {
-    for (int i = 0; i < 8; i++) {
-        write_register(id, CMD_DIGIT0 + i, 0x0F);
+    if(id < 0 || id >= count()) return;
+    // unconditional, the display content is unknown at power up
+    memset(shadow[id], CHAR_BLANK, NDIGITS);
+    for (int i = 0; i < NDIGITS; i++) {
+        write_register(id, CMD_DIGIT0 + i, CHAR_BLANK);
     }
 }
 
 void MAX7219::init()
 {
-    int n= (cascaded > 0) ? cascaded : (int)cs_list.size();
-
-    for (int i = 0; i < n; ++i) {
-        // Send init sequence to all devices
+    for (int i = 0; i < count(); ++i) {
+        // Send init sequence to all devices, blank them before they light up
         write_register(i, CMD_SHUTDOWN, 0);
-        write_register(i, CMD_DISPLAYTEST, 0);
-        write_register(i, CMD_SCANLIMIT, 7);
-        write_register(i, CMD_DECODEMODE, 255);
-        write_register(i, CMD_SHUTDOWN, 1);
-        write_register(i, CMD_BRIGHTNESS, 8);
-
         clear(i);
+        write_control(i);
     }
+    last_refresh = xTaskGetTickCount();
+    inited = true;
 }
 
 /*
     example config.ini entry:-
 
-# for cascaded modules...
+# for cascaded modules, bit banged (default)...
 [max7219]
-enable = false
+enable = true
 clk = PJ7
 mosi = PE8
 cascaded = 3
-cs = PJ8
+cs = PE4
 
 # for modules with a chip select each... Caller specifies cs pin
 [max7219]
-enable = false
+enable = true
 clk = PJ7
 mosi = PE8
 
+# hardware SPI: clk and mosi must be SCK and MOSI of one SPI (see lathe.md),
+# PA5 and PB5 if left out
+# NOTE not yet tested on hardware. The MAX7219 runs from 5V and wants 3.5V logic
+# highs, so buffer CLK, DIN and CS with a 74AHCT125 or similar. If the bus is
+# shared with a TM1638, PB5 is open drain and keeps its pullup to 5V
+[max7219]
+enable = true
+interface = spi
+cascaded = 2
+cs = PE4
 
 */

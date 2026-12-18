@@ -19,13 +19,23 @@
 
 ST7920 lcd;
 
+// define to test using hardware SPI (CLK on PA5, MOSI on PB5), see lathe.md for the wiring
+//#define ST7920_SPI
+
 // define config here, this is in the same format they would appear in the config.ini file
 const static char st7920_config[]= "\
 [st7920]\n\
 enable = true \n\
-clk = PJ7 \n\
-mosi = PE8 \n\
-";
+"
+#ifdef ST7920_SPI
+"interface = spi \n"
+"clk = PA5 \n"
+"mosi = PB5 \n"
+#else
+"clk = PJ7 \n"
+"mosi = PE8 \n"
+#endif
+;
 
 REGISTER_TEST(ST7920, run_tests)
 {

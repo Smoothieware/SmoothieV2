@@ -99,13 +99,13 @@ bool dispatch_line(OutputStream& os, const char *ln)
     else if(line.rfind("M117 ", 0) == 0) line[0] = 'm';
     else if(line.rfind("M28 ", 0) == 0) {
         // handle save to file:- M28 filename
-        const char *upload_filename = line.substr(4).c_str();
-        upload_fp = fopen(upload_filename, "w");
+        std::string upload_filename = line.substr(4);
+        upload_fp = fopen(upload_filename.c_str(), "w");
         if(upload_fp != nullptr) {
             os.set_uploading(true);
-            os.printf("Writing to file: %s\nok\n", upload_filename);
+            os.printf("Writing to file: %s\nok\n", upload_filename.c_str());
         } else {
-            os.printf("open failed, File: %s.\nok\n", upload_filename);
+            os.printf("open failed, File: %s.\nok\n", upload_filename.c_str());
         }
         return true;
     }
