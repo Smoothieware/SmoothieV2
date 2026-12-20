@@ -1,0 +1,5 @@
+CommandHeader header
+# One locally allowlisted line; control characters and line breaks are invalid.
+string<=120 line
+---
+Receipt receipt

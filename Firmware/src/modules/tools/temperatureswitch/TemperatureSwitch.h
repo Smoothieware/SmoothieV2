@@ -39,7 +39,7 @@ private:
     float threshold_temp;
 
     // temperatureswitch.hotend.switch
-    std::string switch_name;
+    std::string switch_name; friend class OutputBinding; // micro-ROS rule ownership (no members added)
 
     // check temps on heatup every X seconds
     // this can be set in config: temperatureswitch.hotend.heatup_poll

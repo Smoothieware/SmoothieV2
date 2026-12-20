@@ -1,0 +1,9 @@
+string<=32 id
+float64 volts
+bool valid
+uint32 age_ms
+string<=32 scaling_provenance
+bool undervoltage
+bool overvoltage
+uint8 power_state
+uint8 reference_kind

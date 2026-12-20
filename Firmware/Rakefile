@@ -1,5 +1,6 @@
 require 'rake'
 require 'pathname'
+require 'shellwords'
 #require 'fileutils'
 require 'digest'
 
@@ -10,6 +11,28 @@ PROG = 'smoothiev2'
 
 # include a defaults file if present
 load 'rakefile.defaults' if File.exist?('rakefile.defaults')
+
+# Optional micro-ROS build (MICROROS=1). Off by default: the ordinary firmware
+# then compiles no ROS source and links no ROS library. When on, it links the
+# prebuilt locked library from MICROROS_LIB (libmicroros.a and include/), whose
+# SHA-256 must equal ../microros/build-profile.json "library.archive_sha256".
+MICROROS = !(ENV['MICROROS'].nil? || ENV['MICROROS'] == '0')
+if MICROROS
+  require 'json'
+  MICROROS_LIB = ENV['MICROROS_LIB']
+  if MICROROS_LIB.nil? || !File.file?(File.join(MICROROS_LIB, 'libmicroros.a')) || !File.directory?(File.join(MICROROS_LIB, 'include'))
+    abort 'MICROROS=1 needs MICROROS_LIB=<directory with libmicroros.a and include/>'
+  end
+  MICROROS_ARCHIVE = File.expand_path(File.join(MICROROS_LIB, 'libmicroros.a'))
+  profile_path = File.expand_path('../microros/build-profile.json', __dir__)
+  abort "micro-ROS build profile missing: #{profile_path}" unless File.file?(profile_path)
+  expected = (JSON.parse(File.read(profile_path))['library'] || {})['archive_sha256']
+  actual = Digest::SHA256.file(MICROROS_ARCHIVE).hexdigest
+  unless expected == actual
+    abort "micro-ROS library SHA-256 #{actual} does not match the build profile (#{expected.inspect})"
+  end
+  puts "micro-ROS library #{actual}"
+end
 
 if ENV['target'].nil?
   TARGET = 'Prime'
@@ -191,6 +214,30 @@ else
   puts "Building Firmware debug: #{DEBUG}"
 end
 
+# Rake recursively discovers module sources and test units; ROS sources and
+# ROS test units are only compiled in the optional micro-ROS build.
+# Unit-test builds already exclude src/modules; the ROS module sources join the
+# ordinary firmware build once its generated endpoint table is wired (T04).
+unless MICROROS
+  src.exclude(/^src\/modules\/utils\/microros\//)
+  src.exclude(/^TestUnits\/TEST_microros_/)
+end
+# Unit-test builds exclude src/modules, so micro-ROS unit-test builds add the
+# whole ROS folder back (the endpoint table is generated below).
+if MICROROS && TESTING
+  src += FileList['src/modules/utils/microros/*.cpp']
+  # HeaterBinding (T09) drives the legacy temperature module and autotuner.
+  src += FileList['src/modules/tools/temperaturecontrol/*.cpp'] unless (ENV['modules'] || '').include?('tools/temperaturecontrol')
+  # ProbeBinding (T10) drives the legacy probe and its strategies.
+  src += FileList['src/modules/tools/zprobe/*.cpp'] unless (ENV['modules'] || '').include?('tools/zprobe')
+  # OutputBinding (T11) drives output switches and reads temperature switches.
+  %w[switch temperatureswitch].each do |m|
+    src += FileList["src/modules/tools/#{m}/*.cpp"] unless (ENV['modules'] || '').include?("tools/#{m}")
+  end
+  # JobBinding (T13) drives the legacy Player.
+  src += FileList['src/modules/utils/player/*.cpp'] unless (ENV['modules'] || '').include?('utils/player')
+end
+
 if NONETWORK == '1'
   src.exclude(/\/utils\/network\//)
   puts "Excluding Network code"
@@ -228,6 +275,47 @@ include_dirs = ['Hal/network/portable/NetworkInterface', # Must be first ahead o
      'Hal/sdmmc/fatfs', 'Hal/sdmmc/src',
      'Hal/usb', 'Hal/usb/XPD_USB', 'Hal/usb/USBDevice/PDs/STM32_XPD'
     ]
+
+if MICROROS
+  # The library build flattens headers to include/<package>/. Add only the
+  # root: adding package folders would let e.g. rcl/time.h shadow <time.h>.
+  # Added as a system include with the micro-ROS define below: warnings
+  # inside the third-party headers (rcutils tests __STDC_VERSION__ under
+  # -Wundef) are not this firmware's warnings.
+  # smoothie_ros_clock.h: the clock contract shared with the library's
+  # rcutils port (microros/port/time_smoothie.c), implemented in RosRcutilsClock.cpp.
+  include_dirs += ['../microros/port/include']
+  # RosEntities.cpp includes the entity table rendered from the canonical
+  # endpoint inventory; it is regenerated whenever its generator changes.
+  ROS_TABLE_DIR = File.join(OBJDIR, 'generated')
+  ROS_TABLE = File.join(ROS_TABLE_DIR, 'RosEndpointTable.inc')
+  include_dirs += [ROS_TABLE_DIR]
+  file ROS_TABLE => FileList['../tools/microros/render_entity_table.py', '../tools/microros/endpoint_manifest.py'] do
+    mkdir_p ROS_TABLE_DIR
+    rm_f ROS_TABLE
+    sh "python3 ../tools/microros/render_entity_table.py --output #{ROS_TABLE}"
+  end
+  file File.join(OBJDIR, 'src/modules/utils/microros/RosEntities.o') => ROS_TABLE
+  # RosBoardStack.cpp answers services through typed storage and the
+  # NOT_READY reply table, both rendered from the interface package.
+  ROS_STORAGE = File.join(ROS_TABLE_DIR, 'RosServiceStorage.inc')
+  ROS_REPLIES = File.join(ROS_TABLE_DIR, 'RosServiceReplies.inc')
+  ROS_GENERATORS = FileList['../tools/microros/render_service_storage.py', '../tools/microros/render_service_replies.py',
+                            '../tools/microros/endpoint_manifest.py', '../tools/microros/check_contract.py']
+  file ROS_STORAGE => ROS_GENERATORS do
+    mkdir_p ROS_TABLE_DIR
+    rm_f ROS_STORAGE
+    sh "python3 ../tools/microros/render_service_storage.py --package ../ros2/smoothie_interfaces --output #{ROS_STORAGE}"
+  end
+  file ROS_REPLIES => ROS_GENERATORS do
+    mkdir_p ROS_TABLE_DIR
+    rm_f ROS_REPLIES
+    sh "python3 ../tools/microros/render_service_replies.py --package ../ros2/smoothie_interfaces --output #{ROS_REPLIES}"
+  end
+  ['RosBoardStack', 'RosCommandService', 'RosMotionService', 'RosTopicPublisher'].each do |name|
+    file File.join(OBJDIR, "src/modules/utils/microros/#{name}.o") => [ROS_STORAGE, ROS_REPLIES]
+  end
+end
 
 INCLUDE = (include_dirs).collect { |d| "-I#{d}" }.join(" ")
 
@@ -278,11 +366,18 @@ end
 
 defines += target_defines
 
+defines << '-DSMOOTHIE_MICROROS' if MICROROS
+defines << "-isystem #{File.expand_path(File.join(MICROROS_LIB, 'include'))}" if MICROROS
+
 DEFINES= defines.join(' ')
 
 DEPFLAGS = '-MMD '
 CSTD = '-std=gnu11'
 FFLAGS = ' -fmessage-length=0 -fno-builtin-printf -ffunction-sections -fdata-sections '
+# Opt in for comparable builds: debug assertions embed absolute source paths.
+if ENV['SMOOTHIE_NORMALIZE_SOURCE_PATH'] == '1'
+  FFLAGS << " -ffile-prefix-map=#{Shellwords.escape("#{File.expand_path(__dir__)}=/smoothie/Firmware")} "
+end
 CFLAGS = FFLAGS + DEPFLAGS + " -Wall -Wshadow -Wundef  -mcpu=cortex-m7 -mthumb -mfloat-abi=hard -mfpu=fpv5-d16  " + (DEBUG ? "-O0 -g3 " : "-O2 -g")
 CPPFLAGS = CFLAGS + ' -Wno-psabi  -fno-rtti -fno-common -std=gnu++14 -fno-exceptions '
 
@@ -427,7 +522,8 @@ end
 
 file "#{OBJDIR}/#{PROG}.elf" => ["#{OBJDIR}/libhal.a", "#{OBJDIR}/flashloader.o"] + OBJ do |t|
   puts "Linking #{t.name} to Internal FLASH"
-  sh "#{$using_cpp ? LDCPP : LD} #{OBJ} -L#{OBJDIR} -lhal #{LDFLAGS} #{OBJDIR}/flashloader.o -o #{t.name}"
+  ros_archive = MICROROS ? " #{MICROROS_ARCHIVE}" : ""
+  sh "#{$using_cpp ? LDCPP : LD} #{OBJ} -L#{OBJDIR} -lhal#{ros_archive} #{LDFLAGS} #{OBJDIR}/flashloader.o -o #{t.name}"
 end
 
 file "#{OBJDIR}/libhal.a" => HAL_OBJ do |t|

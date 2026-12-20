@@ -1,0 +1,10 @@
+CommandHeader header
+uint8 operation
+string<=96 path
+OperationId operation_id
+uint32 timeout_ms
+---
+Result result
+OperationStatus status
+---
+OperationStatus status

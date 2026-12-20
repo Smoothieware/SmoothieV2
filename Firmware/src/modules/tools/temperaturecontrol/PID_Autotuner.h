@@ -19,7 +19,7 @@ public:
 private:
     void run_auto_pid(OutputStream& os, float target, int ncycles);
     void finishUp(OutputStream& os);
-    void abort();
+    void abort(); friend class HeaterBinding; // micro-ROS runs a tracked, cancellable tune
 
     TemperatureControl *temp_control;
     float target_temperature;

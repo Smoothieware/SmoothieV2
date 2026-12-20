@@ -838,7 +838,7 @@ bool Player::resume_command(std::string& params, OutputStream& os )
 
 void Player::on_halt(bool flg)
 {
-    if(flg && suspended) {
+    if(flg && suspended && !(microros_hooks::enabled && microros_hooks::in_safety_task())) { // heap and console output: deferred to the command thread
         // clean up from suspend
         suspended = false;
         Robot::getInstance()->pop_state();

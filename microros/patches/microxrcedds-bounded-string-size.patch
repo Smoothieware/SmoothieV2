@@ -1,0 +1,11 @@
+--- a/rosidl_typesupport_microxrcedds_c/resource/msg__type_support_c.c.em
++++ b/rosidl_typesupport_microxrcedds_c/resource/msg__type_support_c.c.em
+@@ -524,7 +524,7 @@
+ @[  elif isinstance(member.type, BasicType)]@
+   current_alignment += ucdr_alignment(current_alignment, sizeof(@(get_suffix(member.type.typename)))) + sizeof(@(get_suffix(member.type.typename)));
+ @[  elif isinstance(member.type, BoundedString)]@
+-  current_alignment += ucdr_alignment(current_alignment, MICROXRCEDDS_PADDING);
++  current_alignment += ucdr_alignment(current_alignment, MICROXRCEDDS_PADDING) + MICROXRCEDDS_PADDING;
+   current_alignment += @(member.type.maximum_size) + 1;
+ @[  elif isinstance(member.type, NamespacedType)]@
+   current_alignment +=

@@ -1,0 +1,10 @@
+uint8 SET_DIGITAL=1
+uint8 SET_POWER=2
+CommandHeader header
+string<=32 resource_id
+uint8 operation
+bool digital_value
+# Normalized commanded power in the interval [0, 1].
+float64 power
+---
+Receipt receipt

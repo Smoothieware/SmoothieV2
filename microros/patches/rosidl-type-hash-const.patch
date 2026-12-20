@@ -1,0 +1,13 @@
+diff --git a/rosidl_generator_c/resource/idl__description.c.em b/rosidl_generator_c/resource/idl__description.c.em
+index 7b96d78..26909e2 100644
+--- a/rosidl_generator_c/resource/idl__description.c.em
++++ b/rosidl_generator_c/resource/idl__description.c.em
+@@ -78,7 +78,7 @@ const rosidl_type_hash_t *
+   const rosidl_@(interface_type)_type_support_t * type_support)
+ {
+   (void)type_support;
+-  static rosidl_type_hash_t hash = @(type_hash_to_c_definition(hash_lookup[typename], indent=4));
++  static const rosidl_type_hash_t hash = @(type_hash_to_c_definition(hash_lookup[typename], indent=4));
+   return &hash;
+ }
+ 

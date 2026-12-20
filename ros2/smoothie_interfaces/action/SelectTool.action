@@ -1,0 +1,12 @@
+CommandHeader header
+string<=32 resource_id
+uint8 operation
+float64 power
+float64 speed
+NamedValue[<=8] options
+uint32 timeout_ms
+---
+Result result
+OperationStatus status
+---
+OperationStatus status

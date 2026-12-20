@@ -1,0 +1,35 @@
+--- a/rmw_microxrcedds_c/src/callbacks.c
++++ b/rmw_microxrcedds_c/src/callbacks.c
+@@ -43,6 +43,10 @@
+   (void)request_id;
+   (void)stream_id;
+ 
++  if ((size_t)length > RMW_UXRCE_MAX_INPUT_BUFFER_SIZE) {
++    return;
++  }
++
+ #ifdef RMW_UXRCE_GRAPH
+   rmw_context_impl_t * context_impl = (rmw_context_impl_t *)(args);
+   rmw_graph_info_t * graph_info = &context_impl->graph_info;
+@@ -123,6 +127,10 @@
+   (void)object_id;
+   (void)args;
+ 
++  if ((size_t)length > RMW_UXRCE_MAX_INPUT_BUFFER_SIZE) {
++    return;
++  }
++
+   // Iterate along the allocated services
+   rmw_uxrce_mempool_item_t * service_item = service_memory.allocateditems;
+   while (service_item != NULL) {
+@@ -184,6 +192,10 @@
+   (void)object_id;
+   (void)args;
+ 
++  if ((size_t)length > RMW_UXRCE_MAX_INPUT_BUFFER_SIZE) {
++    return;
++  }
++
+   // Iterate along the allocated clients
+   rmw_uxrce_mempool_item_t * client_item = client_memory.allocateditems;
+   while (client_item != NULL) {

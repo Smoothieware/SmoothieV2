@@ -1,0 +1,11 @@
+# Acquire permits an empty lease; renew and release require the active lease.
+uint8 ACQUIRE=1
+uint8 RENEW=2
+uint8 RELEASE=3
+CommandHeader header
+uint8 operation
+string<=32 client_label
+uint32 requested_duration_ms
+---
+# The authoritative outcome and granted lease are retrieved by request key.
+Receipt receipt

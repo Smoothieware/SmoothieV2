@@ -1,0 +1,62 @@
+--- a/rosidl_typesupport_microxrcedds_c/resource/msg__type_support_c.c.em
++++ b/rosidl_typesupport_microxrcedds_c/resource/msg__type_support_c.c.em
+@@ -225,9 +225,15 @@
+ @[    elif isinstance(member.type, AbstractSequence)]@
+ @[      if isinstance(member.type.value_type, BasicType)]@
+     const size_t size = ros_message->@(member.name).size;
++@[      if isinstance(member.type, BoundedSequence)]@
++    if (size > @(member.type.maximum_size)) return false;
++@[      end if]@
+     rv = ucdr_serialize_sequence_@(get_suffix(member.type.value_type.typename))(cdr, ros_message->@(member.name).data, size);
+ @[      elif isinstance(member.type.value_type, NamespacedType)]@
+     const size_t size = ros_message->@(member.name).size;
++@[      if isinstance(member.type, BoundedSequence)]@
++    if (size > @(member.type.maximum_size)) return false;
++@[      end if]@
+     rv = ucdr_serialize_uint32_t(cdr, size);
+ 
+     if(rv == true){
+@@ -242,6 +248,9 @@
+     }
+ @[      elif isinstance(member.type.value_type, AbstractString)]@
+     const size_t size = ros_message->@(member.name).size;
++@[      if isinstance(member.type, BoundedSequence)]@
++    if (size > @(member.type.maximum_size)) return false;
++@[      end if]@
+     rv = ucdr_serialize_uint32_t(cdr, size);
+     for (size_t i = 0; rv && i < size; ++i) {
+       uint32_t string_len = (ros_message->@(member.name).data[i].data == NULL) ? 0 : (uint32_t)strlen(ros_message->@(member.name).data[i].data) + 1;
+@@ -326,6 +335,9 @@
+     const size_t capacity = ros_message->@(member.name).capacity;
+     rv = ucdr_deserialize_sequence_@(get_suffix(member.type.value_type.typename))(cdr, ros_message->@(member.name).data, capacity, &size);
+     if (rv) {
++@[        if isinstance(member.type, BoundedSequence)]@
++      if (size > @(member.type.maximum_size)) return false;
++@[        end if]@
+       ros_message->@(member.name).size = size;
+     } else if(size > capacity){
+       cdr->error = false;
+@@ -337,7 +349,10 @@
+ @[      elif isinstance(member.type.value_type, NamespacedType)]@
+     uint32_t size = 0;
+     rv = ucdr_deserialize_uint32_t(cdr, &size);
+-
++    if (!rv) return false;
++@[        if isinstance(member.type, BoundedSequence)]@
++    if (size > @(member.type.maximum_size)) return false;
++@[        end if]@
+     if(size > ros_message->@(member.name).capacity){
+       return 0;
+     }
+@@ -354,7 +369,10 @@
+ @[      elif isinstance(member.type.value_type, AbstractString)]@
+     uint32_t size = 0;
+     rv = ucdr_deserialize_uint32_t(cdr, &size);
+-
++    if (!rv) return false;
++@[        if isinstance(member.type, BoundedSequence)]@
++    if (size > @(member.type.maximum_size)) return false;
++@[        end if]@
+     if(size > ros_message->@(member.name).capacity){
+       return 0;
+     }

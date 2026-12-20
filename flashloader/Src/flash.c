@@ -67,6 +67,11 @@ static uint32_t GetSector(uint32_t Address)
 	return sector;
 }
 
+// The application may have started the independent watchdog (micro-ROS builds).
+// It cannot be stopped, so this loader refreshes it between erase steps and
+// while programming; each single-sector erase is far shorter than the timeout.
+static inline void feed_watchdog(void) { IWDG1->KR = 0xAAAAU; }
+
 // flash from the file to the Start of FLASH BANK 1
 int do_flash(FIL *fp, uint32_t size)
 {
@@ -75,40 +80,36 @@ int do_flash(FIL *fp, uint32_t size)
 
 	FLASH_EraseInitTypeDef EraseInitStruct= {0};
 
+	// Program with the data cache off: with it on, writes to bank 2 on the
+	// STM32H745 failed with PGSERR (seen 2026-11-26). The loader resets after.
+	SCB_DisableDCache();
+
 	HAL_FLASH_Unlock();
 
 	if(FLASH_BASE_ADDR + size >= ADDR_FLASH_SECTOR_7_BANK1) {
-		// erase entire BANK1
-		EraseInitStruct.TypeErase     = FLASH_TYPEERASE_MASSERASE;
-		EraseInitStruct.VoltageRange  = FLASH_VOLTAGE_RANGE_4;
-		EraseInitStruct.Banks         = FLASH_BANK_1;
-		printf("DEBUG: Mass erase of Bank1\n");
+		// erase entire BANK1, one sector at a time so the watchdog can be fed
+		printf("DEBUG: Sector-wise erase of all of Bank1\n");
+		FirstSector = FLASH_SECTOR_0;
+		NbOfSectors = 8;
 	} else {
 		// erase as many sectors as needed in bank1
-		/* Get the 1st sector to erase */
 		FirstSector = GetSector(FLASH_BASE_ADDR);
-		/* Get the number of sector to erase from 1st sector*/
 		NbOfSectors = GetSector(FLASH_BASE_ADDR + size) - FirstSector + 1;
-
-		/* Fill EraseInit structure*/
-		EraseInitStruct.TypeErase     = FLASH_TYPEERASE_SECTORS;
-		EraseInitStruct.VoltageRange  = FLASH_VOLTAGE_RANGE_3;
-		EraseInitStruct.Banks         = FLASH_BANK_1;
-		EraseInitStruct.Sector        = FirstSector;
-		EraseInitStruct.NbSectors     = NbOfSectors;
 		printf("DEBUG: Sector erase of Bank1. %lu sectors\n", NbOfSectors);
 	}
-
-	if (HAL_FLASHEx_Erase(&EraseInitStruct, &SECTORError) != HAL_OK) {
-		/*
-		  Error occurred while sector erase.
-		  User can add here some code to deal with this error.
-		  SECTORError will contain the faulty sector and then to know the code error on this sector,
-		  user can call function 'HAL_FLASH_GetError()'
-		*/
-		printf("ERROR: erase failed at sector %lu, error %lu\n", SECTORError, HAL_FLASH_GetError());
-		return 0;
+	EraseInitStruct.TypeErase     = FLASH_TYPEERASE_SECTORS;
+	EraseInitStruct.VoltageRange  = FLASH_VOLTAGE_RANGE_3;
+	EraseInitStruct.Banks         = FLASH_BANK_1;
+	EraseInitStruct.NbSectors     = 1;
+	for (uint32_t i = 0; i < NbOfSectors; ++i) {
+		feed_watchdog();
+		EraseInitStruct.Sector = FirstSector + i;
+		if (HAL_FLASHEx_Erase(&EraseInitStruct, &SECTORError) != HAL_OK) {
+			printf("ERROR: erase failed at sector %lu, error %lu\n", SECTORError, HAL_FLASH_GetError());
+			return 0;
+		}
 	}
+	feed_watchdog();
 
 	// now erase flash bank2 if needed
 	if(FLASH_BASE_ADDR + size >= ADDR_FLASH_SECTOR_0_BANK2) {
@@ -118,17 +119,19 @@ int do_flash(FIL *fp, uint32_t size)
 		/* Get the number of sector to erase from 1st sector*/
 		NbOfSectors = GetSector(ADDR_FLASH_SECTOR_0_BANK2 + (size-(ADDR_FLASH_SECTOR_0_BANK2-ADDR_FLASH_SECTOR_0_BANK1))) - FirstSector + 1;
 
-		/* Fill EraseInit structure*/
 		EraseInitStruct.TypeErase     = FLASH_TYPEERASE_SECTORS;
 		EraseInitStruct.VoltageRange  = FLASH_VOLTAGE_RANGE_3;
 		EraseInitStruct.Banks         = FLASH_BANK_2;
-		EraseInitStruct.Sector        = FirstSector;
-		EraseInitStruct.NbSectors     = NbOfSectors;
+		EraseInitStruct.NbSectors     = 1;
 		printf("DEBUG: Sector erase of Bank2. %lu sectors\n", NbOfSectors);
-
-		if (HAL_FLASHEx_Erase(&EraseInitStruct, &SECTORError) != HAL_OK) {
-			return 0;
+		for (uint32_t i = 0; i < NbOfSectors; ++i) {
+			feed_watchdog();
+			EraseInitStruct.Sector = FirstSector + i;
+			if (HAL_FLASHEx_Erase(&EraseInitStruct, &SECTORError) != HAL_OK) {
+				return 0;
+			}
 		}
+		feed_watchdog();
 	}
 
 	printf("DEBUG: starting flash of file\n");
@@ -139,6 +142,7 @@ int do_flash(FIL *fp, uint32_t size)
 	UINT br;
 	Address = FLASH_BASE_ADDR;
 	while (Address < (FLASH_BASE_ADDR + size)) {
+		if ((cnt & 0xFFU) == 0) feed_watchdog();
 		/* Read a chunk of file */
 		FRESULT rc = f_read(fp, (void *)FlashWord, sizeof(FlashWord), &br);
 		if (rc != FR_OK) {

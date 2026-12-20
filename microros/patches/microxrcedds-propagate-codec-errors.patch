@@ -1,0 +1,67 @@
+--- a/rosidl_typesupport_microxrcedds_c/resource/msg__type_support_c.c.em
++++ b/rosidl_typesupport_microxrcedds_c/resource/msg__type_support_c.c.em
+@@ -277,6 +277,9 @@
+ @[  else]@
+   // Micro CDR does not support this type.
+ @[  end if]@
++  if (!rv) {
++    return false;
++  }
+ @[end for]@
+ 
+   return rv;
+@@ -319,7 +322,7 @@
+ @[      end if]@
+ @[    elif isinstance(member.type, AbstractSequence)]@
+ @[      if isinstance(member.type.value_type, BasicType)]@
+-    uint32_t size;
++    uint32_t size = 0;
+     const size_t capacity = ros_message->@(member.name).capacity;
+     rv = ucdr_deserialize_sequence_@(get_suffix(member.type.value_type.typename))(cdr, ros_message->@(member.name).data, capacity, &size);
+     if (rv) {
+@@ -332,7 +335,7 @@
+       ucdr_advance_buffer(cdr, size * sizeof(@(get_suffix(member.type.value_type.typename))));
+     }
+ @[      elif isinstance(member.type.value_type, NamespacedType)]@
+-    uint32_t size;
++    uint32_t size = 0;
+     rv = ucdr_deserialize_uint32_t(cdr, &size);
+ 
+     if(size > ros_message->@(member.name).capacity){
+@@ -349,7 +352,7 @@
+       }
+     }
+ @[      elif isinstance(member.type.value_type, AbstractString)]@
+-    uint32_t size;
++    uint32_t size = 0;
+     rv = ucdr_deserialize_uint32_t(cdr, &size);
+ 
+     if(size > ros_message->@(member.name).capacity){
+@@ -359,7 +362,7 @@
+ 
+     for (size_t i = 0; rv && i < size; i++) {
+       size_t capacity = ros_message->@(member.name).data[i].capacity;
+-      uint32_t string_size;
++      uint32_t string_size = 0;
+       char * data = ros_message->@(member.name).data[i].data;
+       rv = ucdr_deserialize_sequence_char(cdr, data, capacity, &string_size);
+       if (rv) {
+@@ -380,7 +383,7 @@
+ @[  elif isinstance(member.type, AbstractString)]@
+   {
+     size_t capacity = ros_message->@(member.name).capacity;
+-    uint32_t string_size;
++    uint32_t string_size = 0;
+     rv = ucdr_deserialize_sequence_char(cdr, ros_message->@(member.name).data, capacity, &string_size);
+ @[    if isinstance(member.type, BoundedString)]@
+     if (rv && string_size > @(member.type.maximum_size) + 1) {
+@@ -406,6 +409,9 @@
+ @[  else]@
+   // Micro CDR does not support this type.
+ @[  end if]@
++  if (!rv) {
++    return false;
++  }
+ @[end for]@
+   return rv;
+ }

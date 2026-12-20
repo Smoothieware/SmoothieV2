@@ -1,0 +1,15 @@
+uint8 SELECT=1
+uint8 ARM=2
+uint8 DISARM=3
+uint8 SET_POWER=4
+uint8 SET_SPEED=5
+uint8 SET_OPTIONS=6
+CommandHeader header
+string<=32 resource_id
+uint8 operation
+# Power is normalized; speed units come from the resource descriptor.
+float64 power
+float64 speed
+NamedValue[<=8] options
+---
+Receipt receipt

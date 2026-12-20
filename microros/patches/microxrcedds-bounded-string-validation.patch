@@ -1,0 +1,26 @@
+--- a/rosidl_typesupport_microxrcedds_c/resource/msg__type_support_c.c.em
++++ b/rosidl_typesupport_microxrcedds_c/resource/msg__type_support_c.c.em
+@@ -260,6 +260,11 @@
+ @[  elif isinstance(member.type, AbstractString)]@
+  {
+     uint32_t string_len = (ros_message->@(member.name).data == NULL) ? 0 : (uint32_t)strlen(ros_message->@(member.name).data) + 1;
++@[    if isinstance(member.type, BoundedString)]@
++    if (string_len > @(member.type.maximum_size) + 1) {
++      return false;
++    }
++@[    end if]@
+     ros_message->@(member.name).size = (ros_message->@(member.name).data == NULL) ? 0 : string_len - 1 ;
+     rv = ucdr_serialize_sequence_char(cdr, ros_message->@(member.name).data, string_len);
+   }
+@@ -377,6 +382,11 @@
+     size_t capacity = ros_message->@(member.name).capacity;
+     uint32_t string_size;
+     rv = ucdr_deserialize_sequence_char(cdr, ros_message->@(member.name).data, capacity, &string_size);
++@[    if isinstance(member.type, BoundedString)]@
++    if (rv && string_size > @(member.type.maximum_size) + 1) {
++      return false;
++    }
++@[    end if]@
+     if (rv) {
+       ros_message->@(member.name).size = (string_size == 0) ? 0 : string_size - 1;
+     } else if(string_size > capacity){

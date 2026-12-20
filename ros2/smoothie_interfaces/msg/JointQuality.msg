@@ -1,0 +1,12 @@
+uint8 COMMAND=1
+uint8 STEP_ESTIMATE=2
+uint8 ENCODER=3
+SampleStamp stamp
+string<=32[<=6] names
+uint8[<=6] provenance
+bool[<=6] valid
+bool[<=6] homed
+uint32[<=6] age_ms
+uint8[<=6] joint_kind
+string<=32[<=6] units
+uint64 source_snapshot_sequence

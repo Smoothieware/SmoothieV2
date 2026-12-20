@@ -1,0 +1,26 @@
+--- a/rosidl_typesupport_microxrcedds_c/resource/msg__type_support_c.c.em
++++ b/rosidl_typesupport_microxrcedds_c/resource/msg__type_support_c.c.em
+@@ -268,11 +268,19 @@
+ @[    end if]@
+ @[  elif isinstance(member.type, AbstractString)]@
+  {
++@[    if isinstance(member.type, BoundedString)]@
++    uint32_t string_len = 0;
++    if (ros_message->@(member.name).data != NULL) {
++      size_t scan_size = ros_message->@(member.name).capacity;
++      if (scan_size > @(member.type.maximum_size) + 1) scan_size = @(member.type.maximum_size) + 1;
++      const char * terminator = (const char *)memchr(ros_message->@(member.name).data, '\0', scan_size);
++      if (terminator == NULL) return false;
++      string_len = (uint32_t)(terminator - ros_message->@(member.name).data) + 1;
++    } else if (ros_message->@(member.name).size != 0) {
++      return false;
++    }
++@[    else]@
+     uint32_t string_len = (ros_message->@(member.name).data == NULL) ? 0 : (uint32_t)strlen(ros_message->@(member.name).data) + 1;
+-@[    if isinstance(member.type, BoundedString)]@
+-    if (string_len > @(member.type.maximum_size) + 1) {
+-      return false;
+-    }
+ @[    end if]@
+     ros_message->@(member.name).size = (ros_message->@(member.name).data == NULL) ? 0 : string_len - 1 ;
+     rv = ucdr_serialize_sequence_char(cdr, ros_message->@(member.name).data, string_len);

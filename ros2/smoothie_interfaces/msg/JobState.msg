@@ -1,0 +1,12 @@
+uint8 RUNNING=1
+uint8 HELD=2
+uint8 COMPLETE=3
+uint8 FAILED=4
+uint8 CANCELLED=5
+OperationId operation
+string<=96 path
+uint64 bytes_processed
+uint64 bytes_total
+bool progress_known
+uint8 state
+bool executed_fence_complete

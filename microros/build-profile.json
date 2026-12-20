@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "board": "Prime",
+  "firmware_commit": "e9eef522aa4bae253027f2ac36e247e20b4e362c",
+  "compiler": {
+    "banner": "arm-none-eabi-gcc (GNU Arm Embedded Toolchain 10.3-2021.10) 10.3.1 20210824 (release)",
+    "archive_sha256": "97dbb4f019ad1650b732faffcc881689cedc14e2b7ee863d390e0a41ef16c9a3"
+  },
+  "mode": "optimized",
+  "abi_flags": [
+    "-mcpu=cortex-m7",
+    "-mthumb",
+    "-mfloat-abi=hard",
+    "-mfpu=fpv5-d16",
+    "-ffunction-sections",
+    "-fdata-sections"
+  ],
+  "interface_digest": "64696c53b00f81274f2784b69586477ab8ee06d3570b293e5b753d58082d7834",
+  "limits": {
+    "services": 26,
+    "publishers": 13,
+    "mtu": 1024,
+    "history": 16
+  },
+  "library": {
+    "archive_sha256": "fc2b458e397c380273af69fd0fd37b1b8befcd15512208b71b97c05b18ab7751",
+    "optimization": "-O2",
+    "source_archive_sha256": "3fb5ab98d94125942f948b888e251e7b523fb05369110ec844cc3eedfc5ff355"
+  }
+}

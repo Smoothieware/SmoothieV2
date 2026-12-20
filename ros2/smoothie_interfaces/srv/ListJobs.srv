@@ -1,0 +1,9 @@
+uint32 generation
+uint16 cursor
+---
+Result result
+uint32 generation
+uint16 total
+uint16 next_cursor
+bool more
+string<=96[<=8] paths

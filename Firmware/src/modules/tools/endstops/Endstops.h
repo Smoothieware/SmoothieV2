@@ -78,10 +78,10 @@ class Endstops : public Module
         };
 
         // array of endstops
-        std::vector<endstop_info_t *> endstops;
+        std::vector<endstop_info_t *> endstops; friend class InputBinding; // micro-ROS inputs/state (no members added)
 
         // axis that can be homed, 0,1,2 always there and optionally 3 is A, 4 is B, 5 is C
-        std::vector<homing_info_t> homing_axis;
+        std::vector<homing_info_t> homing_axis; friend class MotionBinding; // micro-ROS per-axis homed state
 
         // Global state
         struct {

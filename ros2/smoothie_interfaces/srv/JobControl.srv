@@ -1,0 +1,12 @@
+uint8 RUN=1
+uint8 HOLD=2
+uint8 RESUME=3
+uint8 CANCEL=4
+CommandHeader header
+uint8 operation
+# Only an approved relative path is accepted.
+string<=96 path
+OperationId operation_id
+uint32 timeout_ms
+---
+Receipt receipt

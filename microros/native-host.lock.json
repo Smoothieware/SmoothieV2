@@ -1,0 +1,587 @@
+{
+  "schema": 1,
+  "qualification": "candidate",
+  "scope": "Observed native host tools and their direct shared libraries; not a complete sysroot lock",
+  "capture_job": "072daaca1f3f40e7886d1b9653afd56c",
+  "capture_report_sha256": "b5437bf8d3d603d9fefe0ef78d00211b2e233b511e695d50ceb9a58cecc89b62",
+  "canonical_library_job": "ee3011609a504a5587d7eafc77705f7d",
+  "canonical_tool_hashes_match": true,
+  "unverified": [
+    "historical shared library identities",
+    "selected native header and sysroot closure",
+    "rebuild against pinned host manifest",
+    "separate Agent build closure"
+  ],
+  "tools": [
+    {
+      "tool": "addr2line",
+      "path": "/usr/bin/addr2line",
+      "resolved": "/usr/bin/x86_64-linux-gnu-addr2line",
+      "sha256": "0ddddcb91e2b3ed7f1eda63f510ff8f9fa22fc264a616b01e8d8779e93e177d3"
+    },
+    {
+      "tool": "ar",
+      "path": "/usr/bin/ar",
+      "resolved": "/usr/bin/x86_64-linux-gnu-ar",
+      "sha256": "531473816bf553e863df5aab14c8177c72b732cf80c51dcf0fa990a50125041c"
+    },
+    {
+      "tool": "c++",
+      "path": "/usr/bin/c++",
+      "resolved": "/usr/bin/x86_64-linux-gnu-g++-15",
+      "sha256": "e6718f7e0c7d057c3ff77b550c603da9bc4030e3ede3c053705acce1293dbe4d"
+    },
+    {
+      "tool": "cc",
+      "path": "/usr/bin/cc",
+      "resolved": "/usr/bin/x86_64-linux-gnu-gcc-15",
+      "sha256": "b5f1b773a7c733738352000c92a077dc5852a1a2fc6d836b1e411be1e9ec5f88"
+    },
+    {
+      "tool": "gcc-ar-15",
+      "path": "/usr/bin/gcc-ar-15",
+      "resolved": "/usr/bin/x86_64-linux-gnu-gcc-ar-15",
+      "sha256": "4c513e84e8f707efcd2cce581a6f47b9023789fd3a58c89fb465f1f8366e30bd"
+    },
+    {
+      "tool": "gcc-ranlib-15",
+      "path": "/usr/bin/gcc-ranlib-15",
+      "resolved": "/usr/bin/x86_64-linux-gnu-gcc-ranlib-15",
+      "sha256": "cbc165d10ccb00e1240dc2dfeaee2585665ecae1576a01450960f9ab9d9671be"
+    },
+    {
+      "tool": "ld",
+      "path": "/usr/bin/ld",
+      "resolved": "/usr/bin/x86_64-linux-gnu-ld.bfd",
+      "sha256": "97f48d93b8b076a92d2809ec29dcb17f0f37c8827358f832255e2ed22fef6075"
+    },
+    {
+      "tool": "gmake",
+      "path": "/usr/bin/gmake",
+      "resolved": "/usr/bin/make",
+      "sha256": "27c9f6d806aee15882b01c2c61848f7aa75caa14bc7b6f608ba422f9e46a7d49"
+    },
+    {
+      "tool": "nm",
+      "path": "/usr/bin/nm",
+      "resolved": "/usr/bin/x86_64-linux-gnu-nm",
+      "sha256": "f04262bf48192a7cbb78a17ca49ae03f8930b0372bd0115576f957b2e2a57a01"
+    },
+    {
+      "tool": "objcopy",
+      "path": "/usr/bin/objcopy",
+      "resolved": "/usr/bin/x86_64-linux-gnu-objcopy",
+      "sha256": "05f4473d24f7330a9b13f43d007d619a2e792e33de453cd7533a2d97c30da770"
+    },
+    {
+      "tool": "objdump",
+      "path": "/usr/bin/objdump",
+      "resolved": "/usr/bin/x86_64-linux-gnu-objdump",
+      "sha256": "44f07f8da860b15bd4dec909f229dec536595fb170a616fe3ab29c7b21c9736f"
+    },
+    {
+      "tool": "ranlib",
+      "path": "/usr/bin/ranlib",
+      "resolved": "/usr/bin/x86_64-linux-gnu-ranlib",
+      "sha256": "369cf0d60a6167b11f39ed9b4bbb3d93903cc364975b244e1d084aaccf48dc92"
+    },
+    {
+      "tool": "readelf",
+      "path": "/usr/bin/readelf",
+      "resolved": "/usr/bin/x86_64-linux-gnu-readelf",
+      "sha256": "c857339616bbbfa5eba32733e22365048903fbaf6ed2126b897dd138bcb741fc"
+    },
+    {
+      "tool": "strip",
+      "path": "/usr/bin/strip",
+      "resolved": "/usr/bin/x86_64-linux-gnu-strip",
+      "sha256": "4d2ca6ba80677c3b2975e328306a779cd7bd6590a87948b5ebea9c1b41a049c8"
+    },
+    {
+      "tool": "gcov",
+      "path": "/usr/bin/gcov",
+      "resolved": "/usr/bin/x86_64-linux-gnu-gcov-15",
+      "sha256": "bd453ec00a2285cb1e741c2a3bf668f5721dda691f8364bb46abe640712a56b4"
+    },
+    {
+      "tool": "gcc",
+      "path": "/usr/bin/gcc",
+      "resolved": "/usr/bin/x86_64-linux-gnu-gcc-15",
+      "sha256": "b5f1b773a7c733738352000c92a077dc5852a1a2fc6d836b1e411be1e9ec5f88"
+    },
+    {
+      "tool": "g++",
+      "path": "/usr/bin/g++",
+      "resolved": "/usr/bin/x86_64-linux-gnu-g++-15",
+      "sha256": "e6718f7e0c7d057c3ff77b550c603da9bc4030e3ede3c053705acce1293dbe4d"
+    },
+    {
+      "tool": "make",
+      "path": "/usr/bin/make",
+      "resolved": "/usr/bin/make",
+      "sha256": "27c9f6d806aee15882b01c2c61848f7aa75caa14bc7b6f608ba422f9e46a7d49"
+    },
+    {
+      "tool": "python3",
+      "path": "/usr/bin/python3",
+      "resolved": "/usr/bin/python3.14",
+      "sha256": "52e0a13e60a981d8c4b6478be2ba5176f69da07948a056bf49cf6f077e30cb41"
+    },
+    {
+      "tool": "bash",
+      "path": "/usr/bin/bash",
+      "resolved": "/usr/bin/bash",
+      "sha256": "3efccc187bafa75ff1e37d246270ab3e7aa559f242c7a52bf3ec2a1b5450bdbd"
+    },
+    {
+      "tool": "tar",
+      "path": "/usr/bin/tar",
+      "resolved": "/usr/bin/tar",
+      "sha256": "708692f9457a16a95a51fd881551b55b4ce72200d16b8c6d2bacbea857cfd9cc"
+    },
+    {
+      "tool": "gzip",
+      "path": "/usr/bin/gzip",
+      "resolved": "/usr/bin/gzip",
+      "sha256": "2ba6fd35db5f0b5561e56b97124a08b067464b795e8e08278367f23dc539d549"
+    },
+    {
+      "tool": "git",
+      "path": "/usr/bin/git",
+      "resolved": "/usr/bin/git",
+      "sha256": "ed8b2df973b28c0fb773b9c0dc0816d3ee2b3835bb932d9153c21417bb51b362"
+    },
+    {
+      "tool": "bwrap",
+      "path": "/usr/bin/bwrap",
+      "resolved": "/usr/bin/bwrap",
+      "sha256": "523da3e7399044be5163aee6f57a77a6bef7454376e28f0a0627920bae1b76b6"
+    }
+  ],
+  "files": [
+    {
+      "path": "/usr/bin/bash",
+      "sha256": "3efccc187bafa75ff1e37d246270ab3e7aa559f242c7a52bf3ec2a1b5450bdbd",
+      "packages": [
+        "bash"
+      ]
+    },
+    {
+      "path": "/usr/bin/bwrap",
+      "sha256": "523da3e7399044be5163aee6f57a77a6bef7454376e28f0a0627920bae1b76b6",
+      "packages": [
+        "bubblewrap"
+      ]
+    },
+    {
+      "path": "/usr/bin/git",
+      "sha256": "ed8b2df973b28c0fb773b9c0dc0816d3ee2b3835bb932d9153c21417bb51b362",
+      "packages": [
+        "git"
+      ]
+    },
+    {
+      "path": "/usr/bin/gzip",
+      "sha256": "2ba6fd35db5f0b5561e56b97124a08b067464b795e8e08278367f23dc539d549",
+      "packages": [
+        "gzip"
+      ]
+    },
+    {
+      "path": "/usr/bin/make",
+      "sha256": "27c9f6d806aee15882b01c2c61848f7aa75caa14bc7b6f608ba422f9e46a7d49",
+      "packages": [
+        "make"
+      ]
+    },
+    {
+      "path": "/usr/bin/python3.14",
+      "sha256": "52e0a13e60a981d8c4b6478be2ba5176f69da07948a056bf49cf6f077e30cb41",
+      "packages": [
+        "python3.14-minimal"
+      ]
+    },
+    {
+      "path": "/usr/bin/tar",
+      "sha256": "708692f9457a16a95a51fd881551b55b4ce72200d16b8c6d2bacbea857cfd9cc",
+      "packages": [
+        "tar"
+      ]
+    },
+    {
+      "path": "/usr/bin/x86_64-linux-gnu-addr2line",
+      "sha256": "0ddddcb91e2b3ed7f1eda63f510ff8f9fa22fc264a616b01e8d8779e93e177d3",
+      "packages": [
+        "binutils-x86-64-linux-gnu"
+      ]
+    },
+    {
+      "path": "/usr/bin/x86_64-linux-gnu-ar",
+      "sha256": "531473816bf553e863df5aab14c8177c72b732cf80c51dcf0fa990a50125041c",
+      "packages": [
+        "binutils-x86-64-linux-gnu"
+      ]
+    },
+    {
+      "path": "/usr/bin/x86_64-linux-gnu-g++-15",
+      "sha256": "e6718f7e0c7d057c3ff77b550c603da9bc4030e3ede3c053705acce1293dbe4d",
+      "packages": [
+        "g++-15-x86-64-linux-gnu"
+      ]
+    },
+    {
+      "path": "/usr/bin/x86_64-linux-gnu-gcc-15",
+      "sha256": "b5f1b773a7c733738352000c92a077dc5852a1a2fc6d836b1e411be1e9ec5f88",
+      "packages": [
+        "gcc-15-x86-64-linux-gnu"
+      ]
+    },
+    {
+      "path": "/usr/bin/x86_64-linux-gnu-gcc-ar-15",
+      "sha256": "4c513e84e8f707efcd2cce581a6f47b9023789fd3a58c89fb465f1f8366e30bd",
+      "packages": [
+        "gcc-15-x86-64-linux-gnu"
+      ]
+    },
+    {
+      "path": "/usr/bin/x86_64-linux-gnu-gcc-ranlib-15",
+      "sha256": "cbc165d10ccb00e1240dc2dfeaee2585665ecae1576a01450960f9ab9d9671be",
+      "packages": [
+        "gcc-15-x86-64-linux-gnu"
+      ]
+    },
+    {
+      "path": "/usr/bin/x86_64-linux-gnu-gcov-15",
+      "sha256": "bd453ec00a2285cb1e741c2a3bf668f5721dda691f8364bb46abe640712a56b4",
+      "packages": [
+        "gcc-15-x86-64-linux-gnu"
+      ]
+    },
+    {
+      "path": "/usr/bin/x86_64-linux-gnu-ld.bfd",
+      "sha256": "97f48d93b8b076a92d2809ec29dcb17f0f37c8827358f832255e2ed22fef6075",
+      "packages": [
+        "binutils-x86-64-linux-gnu"
+      ]
+    },
+    {
+      "path": "/usr/bin/x86_64-linux-gnu-nm",
+      "sha256": "f04262bf48192a7cbb78a17ca49ae03f8930b0372bd0115576f957b2e2a57a01",
+      "packages": [
+        "binutils-x86-64-linux-gnu"
+      ]
+    },
+    {
+      "path": "/usr/bin/x86_64-linux-gnu-objcopy",
+      "sha256": "05f4473d24f7330a9b13f43d007d619a2e792e33de453cd7533a2d97c30da770",
+      "packages": [
+        "binutils-x86-64-linux-gnu"
+      ]
+    },
+    {
+      "path": "/usr/bin/x86_64-linux-gnu-objdump",
+      "sha256": "44f07f8da860b15bd4dec909f229dec536595fb170a616fe3ab29c7b21c9736f",
+      "packages": [
+        "binutils-x86-64-linux-gnu"
+      ]
+    },
+    {
+      "path": "/usr/bin/x86_64-linux-gnu-ranlib",
+      "sha256": "369cf0d60a6167b11f39ed9b4bbb3d93903cc364975b244e1d084aaccf48dc92",
+      "packages": [
+        "binutils-x86-64-linux-gnu"
+      ]
+    },
+    {
+      "path": "/usr/bin/x86_64-linux-gnu-readelf",
+      "sha256": "c857339616bbbfa5eba32733e22365048903fbaf6ed2126b897dd138bcb741fc",
+      "packages": [
+        "binutils-x86-64-linux-gnu"
+      ]
+    },
+    {
+      "path": "/usr/bin/x86_64-linux-gnu-strip",
+      "sha256": "4d2ca6ba80677c3b2975e328306a779cd7bd6590a87948b5ebea9c1b41a049c8",
+      "packages": [
+        "binutils-x86-64-linux-gnu"
+      ]
+    },
+    {
+      "path": "/usr/lib/gcc/x86_64-linux-gnu/15/libgcc.a",
+      "sha256": "d9c2e7a0c0f3dbfc0ff2dec153b0d044cf49d66d64d736b5d1db8ae25ca9c75e",
+      "packages": [
+        "libgcc-15-dev:amd64"
+      ]
+    },
+    {
+      "path": "/usr/lib/gcc/x86_64-linux-gnu/15/libstdc++.so",
+      "sha256": "946ce23525e79c2916eacb0aeaabd6538df4b1ea9b84ebdd17451f0c89350777",
+      "packages": [
+        "libstdc++-15-dev:amd64"
+      ]
+    },
+    {
+      "path": "/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2",
+      "sha256": "c0b20d6e1ced12abfe0b1ef2b5b68017950beaaea3df69eb6949d73e0ecf7b40",
+      "packages": [
+        "libc6:amd64"
+      ]
+    },
+    {
+      "path": "/usr/lib/x86_64-linux-gnu/libacl.so.1.1.2302",
+      "sha256": "534d062c6b873081a5f5623627bdeb7d8339087c434be758493ad87c87e257ab",
+      "packages": [
+        "libacl1:amd64"
+      ]
+    },
+    {
+      "path": "/usr/lib/x86_64-linux-gnu/libbfd-2.46-system.so",
+      "sha256": "950810b40b5d4d2e98769cfce6ec16b10f7f472afe069670b7dfeb3cde11a621",
+      "packages": [
+        "libbinutils:amd64"
+      ]
+    },
+    {
+      "path": "/usr/lib/x86_64-linux-gnu/libc.so.6",
+      "sha256": "9941dc28e68bc5fd788d9cd024c69e68c791d63799e7538a97b6040dd9f50fb6",
+      "packages": [
+        "libc6:amd64"
+      ]
+    },
+    {
+      "path": "/usr/lib/x86_64-linux-gnu/libcap.so.2.75",
+      "sha256": "c5b463a8136dabb152bad8b04e89bf67bd2049ef49777ed0b96bdbc6cb5b9565",
+      "packages": [
+        "libcap2:amd64"
+      ]
+    },
+    {
+      "path": "/usr/lib/x86_64-linux-gnu/libctf-nobfd.so.0.0.0",
+      "sha256": "fbd5dc93b00dd7de15ad3a37f160e27c6edba831701606e68865b140bf716f9e",
+      "packages": [
+        "libctf-nobfd0:amd64"
+      ]
+    },
+    {
+      "path": "/usr/lib/x86_64-linux-gnu/libctf.so.0.0.0",
+      "sha256": "8bc1c7c363920416d47ccee8eada9fb4c4b8a16c56e98df301976cd005670896",
+      "packages": [
+        "libctf0:amd64"
+      ]
+    },
+    {
+      "path": "/usr/lib/x86_64-linux-gnu/libexpat.so.1.11.2",
+      "sha256": "64849bf7972c50b1d4d9b95682e2624df74e164268a528c22ef05f75a562eb2f",
+      "packages": [
+        "libexpat1:amd64"
+      ]
+    },
+    {
+      "path": "/usr/lib/x86_64-linux-gnu/libgcc_s.so.1",
+      "sha256": "9d339ecb409578d6a5d587e6c537a8f9589b8a13fefba30d167433a4b5758bee",
+      "packages": [
+        "libgcc-s1:amd64"
+      ]
+    },
+    {
+      "path": "/usr/lib/x86_64-linux-gnu/libjansson.so.4.14.0",
+      "sha256": "8061b955f9d6bf15c6302470323c5cec3d7109482f306707ed019780cf0e7b33",
+      "packages": [
+        "libjansson4:amd64"
+      ]
+    },
+    {
+      "path": "/usr/lib/x86_64-linux-gnu/libm.so.6",
+      "sha256": "37b9e6c977b2a0b02a110d93eb8f01b643c9848653f18bd51682c5279ac88f54",
+      "packages": [
+        "libc6:amd64"
+      ]
+    },
+    {
+      "path": "/usr/lib/x86_64-linux-gnu/libopcodes-2.46-system.so",
+      "sha256": "7be444765d3743beb01460b57c8edebfa87adb99f50dc9b3beab081027f8bdf8",
+      "packages": [
+        "libbinutils:amd64"
+      ]
+    },
+    {
+      "path": "/usr/lib/x86_64-linux-gnu/libpcre2-8.so.0.14.0",
+      "sha256": "1896c0dee31c0b04cf749092fafc383178817b02a2304e9128246108920d5156",
+      "packages": [
+        "libpcre2-8-0:amd64"
+      ]
+    },
+    {
+      "path": "/usr/lib/x86_64-linux-gnu/libselinux.so.1",
+      "sha256": "7538ee77765a27966563c0d22437a3080dcdb346ff76cc16d71a3ce3379a716a",
+      "packages": [
+        "libselinux1:amd64"
+      ]
+    },
+    {
+      "path": "/usr/lib/x86_64-linux-gnu/libsframe.so.3.0.0",
+      "sha256": "8ec144cd07697b4c1ff3a346541fe51d6f2e67304544c537e2e454c2d31e96ba",
+      "packages": [
+        "libsframe3:amd64"
+      ]
+    },
+    {
+      "path": "/usr/lib/x86_64-linux-gnu/libtinfo.so.6.6",
+      "sha256": "085dbbe5dc38619276bdd0af37ae588969b1308baded09a2990ce8824a602912",
+      "packages": [
+        "libtinfo6:amd64"
+      ]
+    },
+    {
+      "path": "/usr/lib/x86_64-linux-gnu/libz.so.1.3.1",
+      "sha256": "27fa6c6cb94fb5b099ead61758a300dbc392d1dbf307fff6c16a9b8e57fdc9de",
+      "packages": [
+        "zlib1g:amd64"
+      ]
+    },
+    {
+      "path": "/usr/lib/x86_64-linux-gnu/libzstd.so.1.5.7",
+      "sha256": "060eeb79531d435306665fd78329d8a9dd579f95876c5960bb67937825362a80",
+      "packages": [
+        "libzstd1:amd64"
+      ]
+    }
+  ],
+  "packages": [
+    {
+      "name": "bash",
+      "version": "5.3-2ubuntu1",
+      "architecture": "amd64"
+    },
+    {
+      "name": "binutils-x86-64-linux-gnu",
+      "version": "2.46-3ubuntu2",
+      "architecture": "amd64"
+    },
+    {
+      "name": "bubblewrap",
+      "version": "0.11.1-1ubuntu0.3",
+      "architecture": "amd64"
+    },
+    {
+      "name": "g++-15-x86-64-linux-gnu",
+      "version": "15.2.0-16ubuntu1",
+      "architecture": "amd64"
+    },
+    {
+      "name": "gcc-15-x86-64-linux-gnu",
+      "version": "15.2.0-16ubuntu1",
+      "architecture": "amd64"
+    },
+    {
+      "name": "git",
+      "version": "1:2.53.0-1ubuntu1.1",
+      "architecture": "amd64"
+    },
+    {
+      "name": "gzip",
+      "version": "1.14-1~exp2ubuntu1.1",
+      "architecture": "amd64"
+    },
+    {
+      "name": "libacl1:amd64",
+      "version": "2.3.2-2",
+      "architecture": "amd64"
+    },
+    {
+      "name": "libbinutils:amd64",
+      "version": "2.46-3ubuntu2",
+      "architecture": "amd64"
+    },
+    {
+      "name": "libc6:amd64",
+      "version": "2.43-2ubuntu2.7",
+      "architecture": "amd64"
+    },
+    {
+      "name": "libcap2:amd64",
+      "version": "1:2.75-10ubuntu2",
+      "architecture": "amd64"
+    },
+    {
+      "name": "libctf-nobfd0:amd64",
+      "version": "2.46-3ubuntu2",
+      "architecture": "amd64"
+    },
+    {
+      "name": "libctf0:amd64",
+      "version": "2.46-3ubuntu2",
+      "architecture": "amd64"
+    },
+    {
+      "name": "libexpat1:amd64",
+      "version": "2.7.4-1ubuntu0.3",
+      "architecture": "amd64"
+    },
+    {
+      "name": "libgcc-15-dev:amd64",
+      "version": "15.2.0-16ubuntu1",
+      "architecture": "amd64"
+    },
+    {
+      "name": "libgcc-s1:amd64",
+      "version": "16-20260322-1ubuntu1",
+      "architecture": "amd64"
+    },
+    {
+      "name": "libjansson4:amd64",
+      "version": "2.14-2build4",
+      "architecture": "amd64"
+    },
+    {
+      "name": "libpcre2-8-0:amd64",
+      "version": "10.46-1ubuntu0.1",
+      "architecture": "amd64"
+    },
+    {
+      "name": "libselinux1:amd64",
+      "version": "3.9-4build1",
+      "architecture": "amd64"
+    },
+    {
+      "name": "libsframe3:amd64",
+      "version": "2.46-3ubuntu2",
+      "architecture": "amd64"
+    },
+    {
+      "name": "libstdc++-15-dev:amd64",
+      "version": "15.2.0-16ubuntu1",
+      "architecture": "amd64"
+    },
+    {
+      "name": "libtinfo6:amd64",
+      "version": "6.6+20251231-1",
+      "architecture": "amd64"
+    },
+    {
+      "name": "libzstd1:amd64",
+      "version": "1.5.7+dfsg-3",
+      "architecture": "amd64"
+    },
+    {
+      "name": "make",
+      "version": "4.4.1-3",
+      "architecture": "amd64"
+    },
+    {
+      "name": "python3.14-minimal",
+      "version": "3.14.4-1ubuntu0.2",
+      "architecture": "amd64"
+    },
+    {
+      "name": "tar",
+      "version": "1.35+dfsg-4ubuntu0.4",
+      "architecture": "amd64"
+    },
+    {
+      "name": "zlib1g:amd64",
+      "version": "1:1.3.dfsg+really1.3.1-1ubuntu3.2",
+      "architecture": "amd64"
+    }
+  ]
+}

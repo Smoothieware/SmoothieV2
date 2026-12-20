@@ -86,7 +86,7 @@ void PID_Autotuner::run_auto_pid(OutputStream& os, float target, int ncycles)
 
     // we run in a loop with a 50ms delay
     while(true) {
-        safe_sleep(50);
+        safe_sleep(50); if(microros_hooks::enabled && microros_hooks::tune_cancelled()) { os.printf("Autopid aborted\n"); abort(); return; } // micro-ROS cancel
         // TODO may want to use fast/slow ticker to get a more accurate time
         tickCnt += 50;
 

@@ -1,0 +1,18 @@
+--- a/rcl/src/rcl/init_options.c
++++ b/rcl/src/rcl/init_options.c
+@@ -72,6 +72,7 @@
+   rmw_ret_t rmw_ret = rmw_init_options_init(&(init_options->impl->rmw_init_options), allocator);
+   if (RMW_RET_OK != rmw_ret) {
+     allocator.deallocate(init_options->impl, allocator.state);
++    init_options->impl = NULL;
+     RCL_SET_ERROR_MSG(rmw_get_error_string().str);
+     return rcl_convert_rmw_ret_to_rcl_ret(rmw_ret);
+   }
+@@ -141,6 +142,7 @@
+     return rcl_convert_rmw_ret_to_rcl_ret(rmw_ret);
+   }
+   allocator.deallocate(init_options->impl, allocator.state);
++  init_options->impl = NULL;
+   return RCL_RET_OK;
+ }
+ 

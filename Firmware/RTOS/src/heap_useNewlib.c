@@ -51,6 +51,9 @@
 #include <stdlib.h> // maps to newlib...
 #include <malloc.h> // mallinfo...
 #include <errno.h>  // ENOMEM
+#include <limits.h>
+#include <stddef.h>
+#include <stdint.h>
 
 #include "newlib.h"
 #if (__NEWLIB__ != 3) || (__NEWLIB_MINOR__ > 3)
@@ -87,11 +90,19 @@ void * sbrk(int incr)
 		heapBytesRemaining = heapTop - currentHeapEnd;
 	}
 	char *previousHeapEnd = currentHeapEnd;
-	if (currentHeapEnd + incr >= heapTop) {
+	uintptr_t current = (uintptr_t) currentHeapEnd;
+	uintptr_t base = (uintptr_t) &__HeapBase;
+	uintptr_t top = (uintptr_t) heapTop;
+	uint64_t amount = incr < 0 ? (uint64_t) -(int64_t) incr : (uint64_t) incr;
+	if (current < base || current >= top ||
+		(incr < 0 ? amount > current - base : amount >= top - current)) {
 #if( configUSE_MALLOC_FAILED_HOOK == 1 )
 		{
 			extern void vApplicationMallocFailedHook( void );
 			vApplicationMallocFailedHook();
+			errno = ENOMEM;
+			/* The application hook returns; balance the suspension above. */
+			xTaskResumeAll();
 		}
 #elif 0
 		// If you want to alert debugger or halt...
@@ -103,7 +114,7 @@ void * sbrk(int incr)
 #endif
 		return (char *) - 1; // the malloc-family routine that called sbrk will return 0
 	}
-	currentHeapEnd += incr;
+	currentHeapEnd = (char *) (uintptr_t) (incr < 0 ? current - amount : current + amount);
 	heapBytesRemaining -= incr;
 #ifndef NDEBUG
 	totalBytesProvidedBySBRK += incr;
@@ -116,6 +127,23 @@ void * sbrk(int incr)
 //char * sbrk(int incr) { return _sbrk_r(_impure_ptr, incr); }
 //! _sbrk is a synonym for sbrk.
 char * _sbrk(int incr) { return sbrk(incr); };
+
+/* Newlib's reentrant entry point must report failure to its supplied context. */
+void * _sbrk_r(struct _reent *reent, ptrdiff_t incr)
+{
+	if (incr > INT_MAX || incr < INT_MIN) {
+		reent->_errno = ENOMEM;
+		return (void *) -1;
+	}
+	/* sbrk reports through the current task; callers may supply another context. */
+	int saved_errno = errno;
+	void *result = sbrk((int) incr);
+	if (result == (void *) -1) {
+		reent->_errno = ENOMEM;
+		if (reent != _impure_ptr) errno = saved_errno;
+	}
+	return result;
+}
 
 void __malloc_lock(struct _reent *re)
 {
@@ -143,10 +171,10 @@ void *__wrap_malloc(size_t nbytes)
 	void *p = __real_malloc(nbytes); // Solely for debug breakpoint...
 	return p;
 };
-void *__wrap__malloc_r(void *reent, size_t nbytes)
+void *__wrap__malloc_r(struct _reent *reent, size_t nbytes)
 {
-	extern void * __real__malloc_r(size_t nbytes);
-	void *p = __real__malloc_r(nbytes); // Solely for debug breakpoint...
+	extern void * __real__malloc_r(struct _reent *reent, size_t nbytes);
+	void *p = __real__malloc_r(reent, nbytes); // Solely for debug breakpoint...
 	return p;
 };
 

@@ -1,0 +1,17 @@
+{
+  "qualification": "synthetic_codec_fixture_only",
+  "field_caps": {
+    "std_msgs/msg/Header.frame_id": {"string": 32},
+    "sensor_msgs/msg/JointState.name": {"sequence": 6, "string": 32},
+    "sensor_msgs/msg/JointState.position": {"sequence": 6},
+    "sensor_msgs/msg/JointState.velocity": {"sequence": 0},
+    "sensor_msgs/msg/JointState.effort": {"sequence": 0},
+    "diagnostic_msgs/msg/DiagnosticArray.status": {"sequence": 4},
+    "diagnostic_msgs/msg/DiagnosticStatus.name": {"string": 32},
+    "diagnostic_msgs/msg/DiagnosticStatus.message": {"string": 32},
+    "diagnostic_msgs/msg/DiagnosticStatus.hardware_id": {"string": 16},
+    "diagnostic_msgs/msg/DiagnosticStatus.values": {"sequence": 4},
+    "diagnostic_msgs/msg/KeyValue.key": {"string": 24},
+    "diagnostic_msgs/msg/KeyValue.value": {"string": 24}
+  }
+}

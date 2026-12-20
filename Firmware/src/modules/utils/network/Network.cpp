@@ -16,6 +16,28 @@
 #include "FreeRTOS_TCP_server.h"
 #include "FreeRTOS_DHCP.h"
 
+#ifdef SMOOTHIE_MICROROS
+namespace {
+SmoothieNetwork::Snapshot ros_network_snapshot{};
+
+// Called in task context, including the IP event hook. No ROS/module work,
+// allocation or task creation is performed while interrupts are masked.
+void record_ros_network_event(bool up, uint32_t ipv4)
+{
+    taskENTER_CRITICAL();
+    ros_network_snapshot = SmoothieNetwork::observe(ros_network_snapshot, up, ipv4);
+    taskEXIT_CRITICAL();
+}
+}
+
+SmoothieNetwork::Snapshot Network::snapshot_state() const
+{
+    taskENTER_CRITICAL();
+    const SmoothieNetwork::Snapshot result = ros_network_snapshot;
+    taskEXIT_CRITICAL();
+    return result;
+}
+#endif
 
 #define network_enable_key "enable"
 #define shell_enable_key "shell_enable"
@@ -347,6 +369,11 @@ void Network::set_abort()
         return;
     }
     abort_network = true;
+#ifdef SMOOTHIE_MICROROS
+    taskENTER_CRITICAL();
+    ros_network_snapshot = SmoothieNetwork::abort(ros_network_snapshot);
+    taskEXIT_CRITICAL();
+#endif
 
     if(FreeRTOS_IsNetworkUp() == pdTRUE) {
         if(pxTCPServer != nullptr && (enable_ftpd || enable_httpd)) {
@@ -433,6 +460,16 @@ extern "C" void vApplicationIPNetworkEventHook( eIPCallbackEvent_t eNetworkEvent
 {
     static BaseType_t xTasksAlreadyCreated = pdFALSE;
     static bool up = false;
+
+#ifdef SMOOTHIE_MICROROS
+    if (eNetworkEvent == eNetworkUp) {
+        uint32_t address;
+        FreeRTOS_GetAddressConfiguration(&address, nullptr, nullptr, nullptr);
+        record_ros_network_event(true, address);
+    } else if (eNetworkEvent == eNetworkDown) {
+        record_ros_network_event(false, 0);
+    }
+#endif
 
     /* Both eNetworkUp and eNetworkDown events can be processed here. */
     if(eNetworkEvent == eNetworkUp && !up) {
@@ -536,3 +573,13 @@ extern "C" eDHCPCallbackAnswer_t xApplicationDHCPHook( eDHCPCallbackPhase_t eDHC
 
     return eReturn;
 }
+
+#ifdef SMOOTHIE_MICROROS
+// Appended at the end of the file so that no existing line moves.
+SmoothieNetwork::Snapshot SmoothieNetwork::current_snapshot()
+{
+    // Network::create deletes the module unless [network] is enabled.
+    auto *network = static_cast<Network *>(Module::lookup("network"));
+    return network ? network->snapshot_state() : SmoothieNetwork::Snapshot{};
+}
+#endif

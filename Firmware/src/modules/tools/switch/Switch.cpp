@@ -332,7 +332,7 @@ void Switch::on_halt(bool flg)
         switch(this->output_type) {
             case DIGITAL: this->digital_pin->set(this->halt_setting); break;
             case SIGMADELTA: this->sigmadelta_pin->set(this->halt_setting); break;
-            case HWPWM: this->pwm_pin->set(switch_value/100.0F); break;
+            case HWPWM: this->pwm_pin->set((microros_hooks::enabled && this->halt_setting ? default_on_value : switch_value)/100.0F); break;
             case NONE: break;
         }
         this->switch_state = this->halt_setting;
@@ -476,7 +476,7 @@ bool Switch::request(const char *key, void *value)
             switch_state = (switch_value > 0);
         } else if (output_type == HWPWM) {
             pwm_pin->set(switch_value / 100.0F);
-            switch_state = (ROUND2DP(switch_value) != ROUND2DP(switch_value));
+            switch_state = (ROUND2DP(switch_value) != ROUND2DP(switch_value)); if(microros_hooks::enabled) switch_state = (switch_value > 0.0001F); // micro-ROS: real state
         } else if (output_type == DIGITAL) {
             switch_state= (switch_value > 0.0001F);
             digital_pin->set(switch_state);

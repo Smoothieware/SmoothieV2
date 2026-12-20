@@ -30,7 +30,7 @@ public:
         std::string designator;
     };
 
-    friend class PID_Autotuner;
+    friend class PID_Autotuner; friend class HeaterBinding; friend class ToolBinding; // micro-ROS typed heater and tool boundaries (no members added)
 
 private:
     bool configure(ConfigReader& cr, ConfigReader::section_map_t& m, const char *name);

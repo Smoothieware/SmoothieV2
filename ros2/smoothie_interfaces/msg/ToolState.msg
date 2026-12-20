@@ -1,0 +1,13 @@
+string<=32 id
+uint8 kind
+bool selected
+bool armed
+float64 commanded_power
+float64 commanded_speed
+string<=32 speed_unit
+float64 feedback
+bool feedback_valid
+float64 extrusion_factor
+bool retracted
+string<=32[<=8] interlocks
+uint32[<=8] active_fault_ids

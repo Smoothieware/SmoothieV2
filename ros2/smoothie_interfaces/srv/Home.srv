@@ -1,0 +1,5 @@
+CommandHeader header
+string<=32[<=6] axis_ids
+uint32 max_duration_ms
+---
+Receipt receipt

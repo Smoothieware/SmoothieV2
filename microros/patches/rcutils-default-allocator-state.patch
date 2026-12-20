@@ -1,0 +1,11 @@
+--- a/src/allocator.c
++++ b/src/allocator.c
+@@ -97,7 +97,7 @@
+     default_allocator.deallocate = allocator->deallocate;
+     default_allocator.reallocate = allocator->reallocate;
+     default_allocator.zero_allocate = allocator->zero_allocate;
+-    default_allocator.state = NULL;
++    default_allocator.state = allocator->state;
+     return true;
+   }
+   return false;

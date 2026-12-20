@@ -440,7 +440,7 @@ private:
     std::string name;
 
     unsigned int resistor{75}; // current sense resitor value in milliohm
-    uint32_t max_current;
+    uint32_t max_current; friend class MotorBinding; // micro-ROS reads the configured limit
     uint32_t standstill_current{0};
     static uint32_t standstill_time;
 

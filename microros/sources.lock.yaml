@@ -1,0 +1,1150 @@
+{
+  "schema": 1,
+  "qualification": "locked",
+  "distribution": "jazzy",
+  "firmware": {
+    "repository": "https://github.com/Smoothieware/SmoothieV2.git",
+    "commit": "e9eef522aa4bae253027f2ac36e247e20b4e362c",
+    "tree": "567b3e5d656fac2a7683c4a1978e1b67441a99e5",
+    "license_file": "LICENSE",
+    "license_sha256": "d62f065830aa3739cc031156b9690805c7b2e811b4a178c8b4acd8725d561c94",
+    "source_file_sha256": {
+      "tools/dfu.py": "8c5986ce68bb56f280057ce2eeb1d82a56d45517b2172b31c62bd60af157d5de"
+    },
+    "source_tree_sha256": {
+      "Firmware": "4fc7993d820fb75874e168143a6d5aae8f11417b2f24a2bb334b4e213b17be29",
+      "flashloader": "04f957703e3bba47af0c9322d72d7832c02e5639a56b5948859de3ffbf2eeee6"
+    },
+    "fork_source_tree_sha256": {
+      "Firmware": "5f0b8f9f6587f06eee5160ffea2bdaa58d422181ab03521092d6aafc15b82a2b"
+    }
+  },
+  "board_sources": {
+    "repository": "https://github.com/Smoothieware/Smoothieboard2.git",
+    "commit": "7dc4f9a972ad3e3587952171e63b278ee9997f10",
+    "prime2660_tree": "3dfec8fc0394c51a3f96feb4f01cfb9e2400157b",
+    "prime2590_tree": "9e11072fab29666f46c1a5e237fe66fd0ef7d89c"
+  },
+  "historical_archive_sha256": "3fb5ab98d94125942f948b888e251e7b523fb05369110ec844cc3eedfc5ff355",
+  "toolchain": {
+    "qualification": "candidate",
+    "name": "GNU Arm Embedded 10.3-2021.10",
+    "archive_url": "https://armkeil.blob.core.windows.net/developer/Files/downloads/gnu-rm/10.3-2021.10/gcc-arm-none-eabi-10.3-2021.10-x86_64-linux.tar.bz2",
+    "archive_sha256": "97dbb4f019ad1650b732faffcc881689cedc14e2b7ee863d390e0a41ef16c9a3",
+    "banner": "arm-none-eabi-gcc (GNU Arm Embedded Toolchain 10.3-2021.10) 10.3.1 20210824 (release)",
+    "compiler_sha256": "382b783c8a396e103dd3034e49c5036119388c5eba4f71f7266798fb18219e7a",
+    "tree_sha256": "bc1e64b8ec3ef9ce67936597902469b1c1d43dc615950ccf51839c3a247d0264"
+  },
+  "toolchain_candidate": {
+    "name": "Arm GNU 12.3.rel1",
+    "archive_url": "https://armkeil.blob.core.windows.net/developer/Files/downloads/gnu/12.3.rel1/binrel/arm-gnu-toolchain-12.3.rel1-x86_64-arm-none-eabi.tar.xz",
+    "archive_sha256": "12a2815644318ebcceaf84beabb665d0924b6e79e21048452c5331a56332b309",
+    "banner": "arm-none-eabi-gcc (Arm GNU Toolchain 12.3.Rel1 (Build arm-12.35)) 12.3.1 20230626",
+    "compiler_sha256": "99a713621ce2b7c645e0847b42cc07dfb4f9b03f18048e8a1cfd3d660b5b0c38",
+    "linker_banner": "GNU ld (Arm GNU Toolchain 12.3.Rel1 (Build arm-12.35)) 2.40.0.20230627",
+    "candidate_executable_sha256": {
+      "arm-none-eabi-gcc": "99a713621ce2b7c645e0847b42cc07dfb4f9b03f18048e8a1cfd3d660b5b0c38",
+      "arm-none-eabi-g++": "080d80e0de77f1a1745f90b9f38a1b678fed735e1e3c2acf141ce18f5911f8c3",
+      "arm-none-eabi-gcc-ar": "1ab49631c2778c20965f52e286601b0e1c38a3bfd978ef7fc7b4ed47af1dfb23",
+      "arm-none-eabi-gcc-ranlib": "1461ea21775d6a53c58a5e32b28e05e07f16c1fb2a6c41c9a8dd65c2c44e0468",
+      "arm-none-eabi-ld": "11782c84465eb277f446aaa5b0b2135d976f9c96352b5ac40d90b05aee9c315b",
+      "arm-none-eabi-as": "d747fa0824bafd5eaa53937422f281b46ae635aecaf921f80e74de645bf4f659",
+      "arm-none-eabi-ar": "4344ce96777c18deced4b425147d7c7b81e060b3f4d8898eb21932faee831fa9",
+      "arm-none-eabi-ranlib": "fef36b7821dbec69b34ade92d1bc3f2cff53037e4e1d6280ad8ad6ee499327a9",
+      "arm-none-eabi-objcopy": "4c080af87d693245693f57d071f911f53f2993ea58f808914b33d79c0e8f1b6f",
+      "arm-none-eabi-readelf": "290098ce06e52fd6287a5d6939471ea56003de55a4d736f432ac61ccc5ab88e5",
+      "arm-none-eabi-size": "f5fb531f227718014d837e73df28128ad6c9148cb2093618aacb8bf68d0763ea"
+    },
+    "compatibility": "unverified"
+  },
+  "dependencies": [
+    {
+      "name": "dev_ws/ament/ament_cmake",
+      "repository": "https://github.com/ament/ament_cmake.git",
+      "commit": "b465a29f21842fcfb5eb70c61a02deb9543a6299",
+      "tree": "bf8760d16c3133d40e54441006d8bc9bab2d1cad",
+      "source_tree_sha256": "3f5abb619ef845d8fab0d2ba62328cf547c287165546519e956827415d1b52fd",
+      "path": "dev_ws/ament/ament_cmake",
+      "license_file": "LICENSE",
+      "license_and_notice_paths": [
+        "LICENSE"
+      ],
+      "patches": [],
+      "package_license_declarations": [
+        "Apache License 2.0"
+      ]
+    },
+    {
+      "name": "dev_ws/ament/ament_index",
+      "repository": "https://github.com/ament/ament_index.git",
+      "commit": "2ccdcb8fd19a364fc793273b5793459207a440b9",
+      "tree": "2f62af501a0ea05545c9a83967dcc6b249fe2714",
+      "source_tree_sha256": "f3ed0568b736ca73eb30080d5d7e2c2347448ba38aed77d6e5c248a0179e745a",
+      "path": "dev_ws/ament/ament_index",
+      "license_file": "LICENSE",
+      "license_and_notice_paths": [
+        "LICENSE"
+      ],
+      "patches": [],
+      "package_license_declarations": [
+        "Apache License 2.0"
+      ]
+    },
+    {
+      "name": "dev_ws/ament/ament_lint",
+      "repository": "https://github.com/ament/ament_lint.git",
+      "commit": "9121ac787058642730206a52daba614f9c86b0fb",
+      "tree": "658c9ca189b31a7de2f2328785b48d8641cdebe3",
+      "source_tree_sha256": "0214160c6e05bfe6daa3f113196b6f399b2386c03b95709b639ae7ec8b081326",
+      "path": "dev_ws/ament/ament_lint",
+      "license_file": "LICENSE",
+      "license_and_notice_paths": [
+        "LICENSE"
+      ],
+      "patches": [],
+      "package_license_declarations": [
+        "Apache License 2.0",
+        "BSD",
+        "MIT"
+      ]
+    },
+    {
+      "name": "dev_ws/ament/ament_package",
+      "repository": "https://github.com/ament/ament_package.git",
+      "commit": "ee3c5eda4fbc4df2c7a135d0ac1385e4a53fa0ee",
+      "tree": "322cb93c7f9ae5993b0ef4654415f8357981afd6",
+      "source_tree_sha256": "df5d135327af4a1a58524cb84ec1425dbbc57ed7e560c4720d6ad3400f597b1a",
+      "path": "dev_ws/ament/ament_package",
+      "license_file": "LICENSE",
+      "license_and_notice_paths": [
+        "LICENSE"
+      ],
+      "patches": [],
+      "package_license_declarations": [
+        "Apache License 2.0"
+      ]
+    },
+    {
+      "name": "dev_ws/ament/googletest",
+      "repository": "https://github.com/ament/googletest.git",
+      "commit": "449327bfc17e58db5ce53955b8e250427909a1c8",
+      "tree": "c063b81e383cc0cf8cb1629aa455688e827b3d9a",
+      "source_tree_sha256": "c6cc113c7f5ea0e9269138677b0666123e54594d6fc56626326c298b0a3eb884",
+      "path": "dev_ws/ament/googletest",
+      "license_file": "LICENSE",
+      "license_and_notice_paths": [
+        "LICENSE"
+      ],
+      "patches": [],
+      "package_license_declarations": [
+        "BSD"
+      ]
+    },
+    {
+      "name": "dev_ws/ament/uncrustify_vendor",
+      "repository": "https://github.com/ament/uncrustify_vendor.git",
+      "commit": "e3492bf8846c36e8686a11f2af45f361be8a790b",
+      "tree": "0ca4d7b26beeff4e1557e528227a8f5b6649d712",
+      "source_tree_sha256": "187cb40d92df446c5a8001915ee2dd3fb2232fb0135c497da91d325946e1e9c6",
+      "path": "dev_ws/ament/uncrustify_vendor",
+      "license_file": "LICENSE",
+      "license_and_notice_paths": [
+        "LICENSE"
+      ],
+      "patches": [],
+      "package_license_declarations": [
+        "Apache License 2.0",
+        "GNU General Public License v2.0"
+      ]
+    },
+    {
+      "name": "dev_ws/ros2/ament_cmake_ros",
+      "repository": "https://github.com/ros2/ament_cmake_ros.git",
+      "commit": "5b77a227b940a25be5224d78d37591c8baccd756",
+      "tree": "8155128b29733964549076d3d678104502b0fb8d",
+      "source_tree_sha256": "26bd1c1bc304318aca8db55452234f13d0decaf0bfa5242b9a3e0cb11338033f",
+      "path": "dev_ws/ros2/ament_cmake_ros",
+      "license_file": "LICENSE",
+      "license_and_notice_paths": [
+        "LICENSE"
+      ],
+      "patches": [],
+      "package_license_declarations": [
+        "Apache License 2.0"
+      ]
+    },
+    {
+      "name": "mcu_ws/ros2/rcl",
+      "repository": "https://github.com/ros2/rcl.git",
+      "commit": "18d96c9c2b98e616324ae9a2c7701dd0b0886ff0",
+      "tree": "6f4e1510658cfbc69ccd8aba9b532d1463918bc5",
+      "source_tree_sha256": "f3e2f7e5dd638ee83db639658493d2fb8f281d3f49e6ab3f84e7ea70545fa2ee",
+      "path": "mcu_ws/ros2/rcl",
+      "license_file": "LICENSE",
+      "license_and_notice_paths": [
+        "LICENSE"
+      ],
+      "patches": [],
+      "package_license_declarations": [
+        "Apache License 2.0"
+      ]
+    },
+    {
+      "name": "mcu_ws/ros2/rmw",
+      "repository": "https://github.com/ros2/rmw.git",
+      "commit": "8cb94a87cf3f4049abe2d563af893517bf336930",
+      "tree": "50ec4606e143cf91683400f441ba5ee660b27f4d",
+      "source_tree_sha256": "dc812cb5afe0b9285610ac95d9360bcf386f6fc94ba6864a4dfbac1675d2348f",
+      "path": "mcu_ws/ros2/rmw",
+      "license_file": "LICENSE",
+      "license_and_notice_paths": [
+        "LICENSE"
+      ],
+      "patches": [],
+      "package_license_declarations": [
+        "Apache License 2.0"
+      ]
+    },
+    {
+      "name": "mcu_ws/ros2/rosidl_defaults",
+      "repository": "https://github.com/ros2/rosidl_defaults.git",
+      "commit": "9749b5919add7e5960cd931ec547d45f06bd0025",
+      "tree": "9418ef20d294e799e05058e1ef58bf7c1acd1c94",
+      "source_tree_sha256": "295cbff9da06d50eeb89dbea4e0f5f12ae4e566f7458c67a23f9cbc17ffa133d",
+      "path": "mcu_ws/ros2/rosidl_defaults",
+      "license_file": "LICENSE",
+      "license_and_notice_paths": [
+        "LICENSE"
+      ],
+      "patches": [],
+      "package_license_declarations": [
+        "Apache License 2.0"
+      ]
+    },
+    {
+      "name": "mcu_ws/ros2/rosidl",
+      "repository": "https://github.com/ros2/rosidl.git",
+      "commit": "9bcfabf3eddf8e63fb4332dca6da7ec6f3140d65",
+      "tree": "2f6526ab0339afb55aa0c78b4d449b9fcafb4f72",
+      "source_tree_sha256": "679132cdc7ad32208824f3727e88834319977df569f20162fa7eec4bb91aa0fa",
+      "path": "mcu_ws/ros2/rosidl",
+      "license_file": "LICENSE",
+      "license_and_notice_paths": [
+        "LICENSE",
+        "rosidl_generator_tests/LICENSE"
+      ],
+      "patches": [
+        {
+          "path": "microros/patches/rosidl-type-hash-const.patch",
+          "sha256": "af540beaeb10da9ec79a1cbddd6752ca4fc72fc7a3020d8aedd179dd50d44c81",
+          "resulting_source_tree_sha256": "b2dffb6ad3153a39a92fb64790467c310fa6c0db7839641df3b97199a243bb98",
+          "qualification": "locked"
+        }
+      ],
+      "package_license_declarations": [
+        "Apache 2.0 License",
+        "Apache License 2.0",
+        "Apache-2.0"
+      ]
+    },
+    {
+      "name": "mcu_ws/ros2/rosidl_dds",
+      "repository": "https://github.com/ros2/rosidl_dds.git",
+      "commit": "8d6fdb365792c81861cf1d49da2d265e91dca86d",
+      "tree": "0066621fa19214c9eefe68f19667856057468238",
+      "source_tree_sha256": "cc21823271d950de77f8c02ec3600260a48fab57d6817b131865b775a8af7311",
+      "path": "mcu_ws/ros2/rosidl_dds",
+      "license_file": "LICENSE",
+      "license_and_notice_paths": [
+        "LICENSE"
+      ],
+      "patches": [],
+      "package_license_declarations": [
+        "Apache License 2.0"
+      ]
+    },
+    {
+      "name": "mcu_ws/ros2/rmw_implementation",
+      "repository": "https://github.com/ros2/rmw_implementation.git",
+      "commit": "16201bff9bc198c8820cc2dfd19c1163204057c9",
+      "tree": "0d24d6d569e022e7b1cb675752782c9a60d981fc",
+      "source_tree_sha256": "15e72257b1b55983a139e5b0a7a801b29d6c02cc89b42ddbe8a9d29666d6ef93",
+      "path": "mcu_ws/ros2/rmw_implementation",
+      "license_file": "LICENSE",
+      "license_and_notice_paths": [
+        "LICENSE"
+      ],
+      "patches": [],
+      "package_license_declarations": [
+        "Apache License 2.0"
+      ]
+    },
+    {
+      "name": "mcu_ws/ros2/common_interfaces",
+      "repository": "https://github.com/ros2/common_interfaces.git",
+      "commit": "a941f14bb318d8d904505ed935ccbb97f24a70a4",
+      "tree": "bbd609d90753abf6e10bdc94f594f36b75921677",
+      "source_tree_sha256": "f6180edc37fbe80d1f1ce911501f55f137d4698febf7d484e63406eaec69dabd",
+      "path": "mcu_ws/ros2/common_interfaces",
+      "license_file": "actionlib_msgs/LICENSE",
+      "license_and_notice_paths": [
+        "actionlib_msgs/LICENSE",
+        "common_interfaces/LICENSE",
+        "diagnostic_msgs/LICENSE",
+        "geometry_msgs/LICENSE",
+        "nav_msgs/LICENSE",
+        "sensor_msgs/LICENSE",
+        "sensor_msgs_py/LICENSE",
+        "shape_msgs/LICENSE",
+        "std_msgs/LICENSE",
+        "std_srvs/LICENSE",
+        "stereo_msgs/LICENSE",
+        "trajectory_msgs/LICENSE",
+        "visualization_msgs/LICENSE"
+      ],
+      "patches": [],
+      "package_license_declarations": [
+        "Apache License 2.0",
+        "BSD"
+      ]
+    },
+    {
+      "name": "mcu_ws/ros2/libyaml_vendor",
+      "repository": "https://github.com/ros2/libyaml_vendor.git",
+      "commit": "57b7deca1fa34ea95a6456c0cc08070c4ab389c2",
+      "tree": "cfa8c38cd72d31fd7ae9f5d2d65197f4d4b8ee38",
+      "source_tree_sha256": "7ce020f62703e1eb583fb8c00f9330fd22a80ec894570dcb754b94528923d275",
+      "path": "mcu_ws/ros2/libyaml_vendor",
+      "license_file": "LICENSE",
+      "license_and_notice_paths": [
+        "LICENSE"
+      ],
+      "patches": [],
+      "package_license_declarations": [
+        "Apache License 2.0",
+        "MIT"
+      ]
+    },
+    {
+      "name": "mcu_ws/ros2/rcl_interfaces",
+      "repository": "https://github.com/ros2/rcl_interfaces.git",
+      "commit": "7aa3caf43377ea6ad615bc1040832e2c7566bfbe",
+      "tree": "4515d6d00cf6209db404352534818e4199fe33c9",
+      "source_tree_sha256": "7098e55f0aa38b4544532a0176ff3f570a0566141a936af2907ddf778b33a3d1",
+      "path": "mcu_ws/ros2/rcl_interfaces",
+      "license_file": "LICENSE",
+      "license_and_notice_paths": [
+        "LICENSE"
+      ],
+      "patches": [],
+      "package_license_declarations": [
+        "Apache License 2.0"
+      ]
+    },
+    {
+      "name": "mcu_ws/ros2/unique_identifier_msgs",
+      "repository": "https://github.com/ros2/unique_identifier_msgs.git",
+      "commit": "901599ee92c2ee949f42a5c5d821c92b3e515d69",
+      "tree": "e5622686e834935f719784739aa75e49b3536755",
+      "source_tree_sha256": "b8f153d8333b4229ac76751526d5bdacbd63a042c63f65fad5c7fe771084ebcf",
+      "path": "mcu_ws/ros2/unique_identifier_msgs",
+      "license_file": "LICENSE",
+      "license_and_notice_paths": [
+        "LICENSE"
+      ],
+      "patches": [],
+      "package_license_declarations": [
+        "BSD"
+      ]
+    },
+    {
+      "name": "mcu_ws/ros2/rcl_logging",
+      "repository": "https://github.com/ros2/rcl_logging.git",
+      "commit": "727920c2592be6deb6983f0fe1b57cbc929cbb70",
+      "tree": "9b7a46751f48153dab0372dc2dc7c7eb44785829",
+      "source_tree_sha256": "83798f92ae18d005238dab890618cb0614ac7877fc3d614a1906bcf0cbc1f312",
+      "path": "mcu_ws/ros2/rcl_logging",
+      "license_file": "LICENSE",
+      "license_and_notice_paths": [
+        "LICENSE"
+      ],
+      "patches": [],
+      "package_license_declarations": [
+        "Apache License 2.0"
+      ]
+    },
+    {
+      "name": "mcu_ws/ros2/test_interface_files",
+      "repository": "https://github.com/ros2/test_interface_files.git",
+      "commit": "1c92e082fe14f90b772d308d113e510ad2c79fb9",
+      "tree": "e0de930272823b559c8170cf12386ff7f0d30a42",
+      "source_tree_sha256": "62654577ae17c8288e335319e20bff7186b7c41f878202eda15a4426306d0f11",
+      "path": "mcu_ws/ros2/test_interface_files",
+      "license_file": "LICENSE",
+      "license_and_notice_paths": [
+        "LICENSE"
+      ],
+      "patches": [],
+      "package_license_declarations": [
+        "Apache License 2.0"
+      ]
+    },
+    {
+      "name": "mcu_ws/ros2/example_interfaces",
+      "repository": "https://github.com/ros2/example_interfaces.git",
+      "commit": "4ed406d1277df78be01a31005306d69e7592a993",
+      "tree": "e052b44c4ec48a966d71af9a5185c6549c67fc8e",
+      "source_tree_sha256": "06c74e42c76ada79e14477bc01d4b9ce576679a4996d482dfe5cc07762287ae5",
+      "path": "mcu_ws/ros2/example_interfaces",
+      "license_file": "LICENSE",
+      "license_and_notice_paths": [
+        "LICENSE"
+      ],
+      "patches": [],
+      "package_license_declarations": [
+        "Apache License 2.0"
+      ]
+    },
+    {
+      "name": "mcu_ws/ros2/rcpputils",
+      "repository": "https://github.com/ros2/rcpputils.git",
+      "commit": "67590324311ce4c60fef774205d55c93fe3cf1b6",
+      "tree": "8260c95bf7379d169cc285a3761893425e822992",
+      "source_tree_sha256": "22e059f18bb75b2162218e77768b5f0af1b03f9475555eb027b1f8f4fa3bd99f",
+      "path": "mcu_ws/ros2/rcpputils",
+      "license_file": "LICENSE",
+      "license_and_notice_paths": [
+        "LICENSE"
+      ],
+      "patches": [],
+      "package_license_declarations": [
+        "Apache License 2.0",
+        "BSD-3-Clause"
+      ]
+    },
+    {
+      "name": "mcu_ws/ros2/rosidl_core",
+      "repository": "https://github.com/ros2/rosidl_core.git",
+      "commit": "c6eb22b0e77cf57b19e9c6ffd114a00749404215",
+      "tree": "db8629c508bf05c8716b26480d381dbb0e4ce37b",
+      "source_tree_sha256": "d4604a54146ddd43fd2fcd65c53d25d1a14b63853d4dd0729d26eb4b630b77cd",
+      "path": "mcu_ws/ros2/rosidl_core",
+      "license_file": "LICENSE",
+      "license_and_notice_paths": [
+        "LICENSE"
+      ],
+      "patches": [],
+      "package_license_declarations": [
+        "Apache License 2.0"
+      ]
+    },
+    {
+      "name": "mcu_ws/ros2/ros2_tracing",
+      "repository": "https://github.com/ros2/ros2_tracing.git",
+      "commit": "615d3dc1ea9ce39784f36ab8bce3b362cd530a07",
+      "tree": "83ebd35aa39dcff6dbbee40db9ebf84811aec93d",
+      "source_tree_sha256": "3722d0610d8a05f92dd5e18677216511b48603b9ea142129fb69c448bd2b811c",
+      "path": "mcu_ws/ros2/ros2_tracing",
+      "license_file": "LICENSE",
+      "license_and_notice_paths": [
+        "LICENSE"
+      ],
+      "patches": [],
+      "package_license_declarations": [
+        "Apache 2.0",
+        "Apache License 2.0"
+      ]
+    },
+    {
+      "name": "mcu_ws/ros2/rosidl_dynamic_typesupport",
+      "repository": "https://github.com/ros2/rosidl_dynamic_typesupport.git",
+      "commit": "cb8c54d12c678daa70410bb0626ed8626f561e45",
+      "tree": "50dc330a77dae0edeacb299c20c619ee80cb7b87",
+      "source_tree_sha256": "1aa1d523bfec91f6eaf49cb9b21ef4250b1b0bc7e1a545fedb11cd4ffb59b046",
+      "path": "mcu_ws/ros2/rosidl_dynamic_typesupport",
+      "license_file": "LICENSE",
+      "license_and_notice_paths": [
+        "LICENSE"
+      ],
+      "patches": [],
+      "package_license_declarations": [
+        "Apache License 2.0"
+      ]
+    },
+    {
+      "name": "mcu_ws/eProsima/Micro-CDR",
+      "repository": "https://github.com/eProsima/Micro-CDR.git",
+      "commit": "ed4fd513a24a53b93d548d342cb7aa0a18716f04",
+      "tree": "c85ff6f0c4480d63fd3142bb4b3b4608ca4acdf4",
+      "source_tree_sha256": "9a6f1c2c676ff4b81ca486cff918c1a93216e123b3958005427b3216773114a3",
+      "path": "mcu_ws/eProsima/Micro-CDR",
+      "license_file": "LICENSE",
+      "license_and_notice_paths": [
+        "LICENSE"
+      ],
+      "patches": [],
+      "package_license_declarations": []
+    },
+    {
+      "name": "mcu_ws/eProsima/Micro-XRCE-DDS-Client",
+      "repository": "https://github.com/eProsima/Micro-XRCE-DDS-Client.git",
+      "commit": "83f129a80770a09aac9e823896ecbf6a0eddf0fc",
+      "tree": "2fc4c911cd6b874abbe5f4075a63d6061c0c66bd",
+      "source_tree_sha256": "88cdc8f91468fed44f10cf1d8174ced8dd26bee393c67b221c391a02283b6ec9",
+      "path": "mcu_ws/eProsima/Micro-XRCE-DDS-Client",
+      "license_file": "LICENSE",
+      "license_and_notice_paths": [
+        "LICENSE"
+      ],
+      "patches": [],
+      "package_license_declarations": []
+    },
+    {
+      "name": "mcu_ws/uros/rcl",
+      "repository": "https://github.com/micro-ROS/rcl",
+      "commit": "93026ef7d1a5df3591cd04c062b6623a6ea2f32e",
+      "tree": "dde073300ee0368079f30fc742b8037c53d6bf0b",
+      "source_tree_sha256": "39041fa5706b9150d66174fdfe747dfaff6e53b1880e391ca9a9ea6493dff5aa",
+      "path": "mcu_ws/uros/rcl",
+      "license_file": "LICENSE",
+      "license_and_notice_paths": [
+        "LICENSE"
+      ],
+      "patches": [
+        {
+          "path": "microros/patches/rcl-init-options-reset.patch",
+          "sha256": "f569f5e71001b417319d9c5b0e3a40a334b9c3ff787e18c1525b475dc0a65db5",
+          "resulting_source_tree_sha256": "a4c1382f3402dddd8ccd0c0c655da64ba11e8e81e138c6432a5db1f9abba0f08",
+          "qualification": "locked"
+        }
+      ],
+      "package_license_declarations": [
+        "Apache License 2.0"
+      ]
+    },
+    {
+      "name": "mcu_ws/uros/rclc",
+      "repository": "https://github.com/ros2/rclc",
+      "commit": "45ef3de567588652c7f05017a91ea29921dd6862",
+      "tree": "4c8501bd4723c947f8e38131100ab38511640b82",
+      "source_tree_sha256": "a5be59760ded391ebc2cd44c53e3666a20eb78ad4452a8291aa7b37595375714",
+      "path": "mcu_ws/uros/rclc",
+      "license_file": "LICENSE",
+      "license_and_notice_paths": [
+        "LICENSE",
+        "NOTICE"
+      ],
+      "patches": [],
+      "package_license_declarations": [
+        "Apache License 2.0"
+      ]
+    },
+    {
+      "name": "mcu_ws/uros/micro_ros_utilities",
+      "repository": "https://github.com/micro-ROS/micro_ros_utilities",
+      "commit": "9f35a036f5c87595c03673598be1615ded620f6d",
+      "tree": "7dadc98f0fbc24fa4659bc09e60d19dcf59ef7b6",
+      "source_tree_sha256": "24101e0a9c5ce203ddba745f6e49c88ba353b77414e859e8914a6b2d9947870c",
+      "path": "mcu_ws/uros/micro_ros_utilities",
+      "license_file": "LICENSE",
+      "license_and_notice_paths": [
+        "LICENSE",
+        "NOTICE"
+      ],
+      "patches": [],
+      "package_license_declarations": [
+        "Apache License 2.0"
+      ]
+    },
+    {
+      "name": "mcu_ws/uros/rcutils",
+      "repository": "https://github.com/micro-ROS/rcutils",
+      "commit": "c002e3c66241525a24ae6c2a35c4830761c5d280",
+      "tree": "e1a7fb22569bad5f1668d18d095c58a2e68b8bc3",
+      "source_tree_sha256": "28a9b11171d82175aa2fd421a9bdb2887674a19f2ecbdf9a43baa1e9e84fd25f",
+      "path": "mcu_ws/uros/rcutils",
+      "license_file": "LICENSE",
+      "license_and_notice_paths": [
+        "LICENSE"
+      ],
+      "patches": [
+        {
+          "path": "microros/patches/rcutils-empty-error-string.patch",
+          "sha256": "3bfbce5ebea46351947f7ba0414e662185fc99cbbf04ccdaf8df6de7dcdd9b2a",
+          "resulting_source_tree_sha256": "23fc163d35b223db20a853c27fb68864b7773857757139679a5718e5e2687e71",
+          "qualification": "locked"
+        },
+        {
+          "path": "microros/patches/rcutils-select-smoothie-clock.patch",
+          "sha256": "8c00c2ec52bbc3612af39fba5e594207527a5a033355c526dcd3e68fec218b84",
+          "resulting_source_tree_sha256": "50d61dd561c62db00e9bce053ede97e10c6b2ad00ce9cbd1ca15b035ccaf082e",
+          "qualification": "locked"
+        },
+        {
+          "path": "microros/patches/rcutils-default-allocator-state.patch",
+          "sha256": "ac8ede0f61316777481530bc16ebbc9e5b671fe795e70c623b97c4fb5435e3b6",
+          "resulting_source_tree_sha256": "485249e931e4173d2801de67e05a331e996e7e667ff3f89686a48e0bf08aeb1b",
+          "qualification": "locked"
+        }
+      ],
+      "package_license_declarations": [
+        "Apache License 2.0"
+      ]
+    },
+    {
+      "name": "mcu_ws/uros/micro_ros_msgs",
+      "repository": "https://github.com/micro-ROS/micro_ros_msgs.git",
+      "commit": "b1ef85201e5545d3e07b73f4628bb15836062573",
+      "tree": "0a8bf8a8015b421be09e90af04b5f8f794b6ebf8",
+      "source_tree_sha256": "d15c74c05d45f09958d1c2a13ead5c338e584f06fc7088cbd308c328ead8ea2d",
+      "path": "mcu_ws/uros/micro_ros_msgs",
+      "license_file": "LICENSE",
+      "license_and_notice_paths": [
+        "LICENSE"
+      ],
+      "patches": [],
+      "package_license_declarations": [
+        "Apache License 2.0"
+      ]
+    },
+    {
+      "name": "mcu_ws/uros/rmw_microxrcedds",
+      "repository": "https://github.com/micro-ROS/rmw-microxrcedds.git",
+      "commit": "cbc4a1e60aeafd051a7c1636045653d5df425f98",
+      "tree": "e4eaec87449114548e6bc61b6c5c6fcf08bbdb9f",
+      "source_tree_sha256": "1417ee98f6eff63aebb0b6bf0da9076fb0fdea5c9fd681972be8a04f5d1e8545",
+      "path": "mcu_ws/uros/rmw_microxrcedds",
+      "license_file": "LICENSE",
+      "license_and_notice_paths": [
+        "LICENSE",
+        "NOTICE"
+      ],
+      "patches": [
+        {
+          "path": "microros/patches/rmw-monotonic-input-expiry.patch",
+          "sha256": "90c33b2a6626f96176df26b8691730de02449587dade0296afd7118ca0b25a9d",
+          "resulting_source_tree_sha256": "6e0a0ff5d277c65f5ccdd5b987b5f481a9fd426d42fc2dcc27119c5315f40b71",
+          "qualification": "locked"
+        },
+        {
+          "path": "microros/patches/rmw-bound-input-buffer.patch",
+          "sha256": "687258ae693ec1d84bcdd3359d3a9edecf75109f143855a59db7998fa4de3526",
+          "resulting_source_tree_sha256": "83c87c8202217304d51f1ad6dd11cc33f25fc9fd82a55fe452043447b8726d26",
+          "qualification": "locked"
+        },
+        {
+          "path": "microros/patches/rmw-service-cancel-status.patch",
+          "sha256": "00c39c73bf7b0e891ce0d00f857a89ed04e3bb491aa04a75c45afcd06b20fe84",
+          "resulting_source_tree_sha256": "b175cd631c9b2bceb6dc83fe6a9fe39a1ccc2f9b6c9eb275d63a746602813f56",
+          "qualification": "locked"
+        },
+        {
+          "path": "microros/patches/rmw-reserve-control-input.patch",
+          "sha256": "e6a62b46f1b541857744394cd01dd41be68007dbeee134754673e46108202a3a",
+          "resulting_source_tree_sha256": "9646ae2f55b88633c9085908747a89b070c3a3dba8276b43e510084e6003e31c",
+          "qualification": "locked"
+        }
+      ],
+      "package_license_declarations": [
+        "Apache License 2.0"
+      ]
+    },
+    {
+      "name": "mcu_ws/uros/rosidl_typesupport",
+      "repository": "https://github.com/micro-ROS/rosidl_typesupport.git",
+      "commit": "352f208e29f33d7a5e78f4aec38ac0056d9ff23e",
+      "tree": "3539d6abe1fc3e4a823de9be9ce79912dc5231ba",
+      "source_tree_sha256": "9778a4dcdd4960b6e479cea5552b5f5750ff5f48aa4cb69dc850902ce19303a7",
+      "path": "mcu_ws/uros/rosidl_typesupport",
+      "license_file": "LICENSE",
+      "license_and_notice_paths": [
+        "LICENSE"
+      ],
+      "patches": [],
+      "package_license_declarations": [
+        "Apache License 2.0"
+      ]
+    },
+    {
+      "name": "mcu_ws/uros/rosidl_typesupport_microxrcedds",
+      "repository": "https://github.com/micro-ROS/rosidl_typesupport_microxrcedds.git",
+      "commit": "9672e11175e616bc3fb7449288d0868ab36419bf",
+      "tree": "ada1367d2676bf913bc18557aaafa1b585f86685",
+      "source_tree_sha256": "5f1063150ac3c8bd462bd24cca9e2383d58bb230a6922163ff5e0df152ea04e2",
+      "path": "mcu_ws/uros/rosidl_typesupport_microxrcedds",
+      "license_file": "LICENSE",
+      "license_and_notice_paths": [
+        "LICENSE",
+        "NOTICE"
+      ],
+      "patches": [
+        {
+          "path": "microros/patches/microxrcedds-bounded-string-size.patch",
+          "sha256": "6d059d53732056af38ce19b4fa65c0a217fd34891fd3d74cbf18433177aef0b9",
+          "resulting_source_tree_sha256": "722e27c8fa0de9a3f2cf4a1a17306d917f1c6ae0757a1165006339aa300efe31",
+          "qualification": "locked"
+        },
+        {
+          "path": "microros/patches/microxrcedds-nested-bounds.patch",
+          "sha256": "f71984e749f34ca0df78cf5bd4ca5cdda1b269c0a271b4a4847c7241dd3e31ff",
+          "resulting_source_tree_sha256": "54c6e6b4b34b5589b919c701b587e165e63d121f8adc8717879de1fb4b3d4a5e",
+          "qualification": "locked"
+        },
+        {
+          "path": "microros/patches/microxrcedds-bounded-string-validation.patch",
+          "sha256": "fd1d9481dfc03ad5dd282c4e5be87057eb0c332dcc00e32fb4b9379532a4042f",
+          "resulting_source_tree_sha256": "fdb0df832e6b6aa39a5d0a734a0963484304a53b833d53e8bd5133559191caa8",
+          "qualification": "locked"
+        },
+        {
+          "path": "microros/patches/microxrcedds-propagate-codec-errors.patch",
+          "sha256": "1bb7cfabaf59fe42402e390d81fca1121139ca61aa56c9f0e38c362df09d52f0",
+          "resulting_source_tree_sha256": "21624e48693e68408c8a5aaf2a290f2cbecff79c9b7a01a6011254c5936722a8",
+          "qualification": "locked"
+        },
+        {
+          "path": "microros/patches/microxrcedds-bounded-sequence-validation.patch",
+          "sha256": "62d4da1dc90fe3aaf83bf5571f1348e988507226b54b5771fbb3e5bfafbdbca8",
+          "resulting_source_tree_sha256": "c76bd27205c5d72177e7e40aef98ae0a76491e5a02eceb789c8e3beee561504e",
+          "qualification": "locked"
+        },
+        {
+          "path": "microros/patches/microxrcedds-bounded-string-capacity.patch",
+          "sha256": "f11385d4c7191740a5a3f3cd67f6dcd055b8335c85ff92510195ae72a6d4b4b5",
+          "resulting_source_tree_sha256": "f51256dde4aaf800d95cbec9d847c084f78f4f0cde0ffa7c9e062439f5a0ff41",
+          "qualification": "locked"
+        },
+        {
+          "path": "microros/patches/microxrcedds-nested-sequence-size.patch",
+          "sha256": "f595d35ae3b9b6802522992b4f4c8d25ac12db24d911e697e12ab40165e71376",
+          "resulting_source_tree_sha256": "41b23f62a2931809c95e1bc5aaaebd4f7d35e76800d021f41dc9816b593240cb",
+          "qualification": "locked"
+        },
+        {
+          "path": "microros/patches/microxrcedds-string-sequence-bounds.patch",
+          "sha256": "849c4f9dbb720a8f08848e32e5b71a718361a0cc7f2b29b6710ad8127b6bb45c",
+          "resulting_source_tree_sha256": "6b7cdc25d3e59e0bcc9817e2c440a754f8976d98948a498afd4bb3c633561603",
+          "qualification": "locked"
+        },
+        {
+          "path": "microros/patches/microxrcedds-string-sequence-validation.patch",
+          "sha256": "0afac76aba18d54354da85cbd10e094cb2e0c2551e7de3f03667ac46b4dd45e2",
+          "resulting_source_tree_sha256": "7a44ee674dd583e31a140d95ef40dfb67a733c692d014813662c3c1ed5a59a3d",
+          "qualification": "locked"
+        },
+        {
+          "path": "microros/patches/microxrcedds-typesupport-const.patch",
+          "sha256": "5c81f9bacac428643e94fe2e2f2fbae797622c47ef438d32797b257d29a176c6",
+          "resulting_source_tree_sha256": "4efdfcf9f0fe7c062a6b0c0b726a82401284a13796e56a1c4e05687fa0c02c2a",
+          "qualification": "locked"
+        }
+      ],
+      "package_license_declarations": [
+        "Apache License 2.0"
+      ]
+    },
+    {
+      "name": "mcu_ws/ros2/tf2_msgs_geometry2",
+      "repository": "https://github.com/ros2/geometry2",
+      "commit": "f702874b1c8535d6a038230ab2cda0ba5d521ebd",
+      "tree": "2fb3e96ba7995ea7e490aa7c0499724ec5483117",
+      "source_tree_sha256": "e034c2007967555700972114c84cfa45aaa03e3b0e7f0742caeb3bd70a28c235",
+      "path": "mcu_ws/ros2/tf2_msgs_geometry2",
+      "license_file": "LICENSE",
+      "license_and_notice_paths": [
+        "LICENSE"
+      ],
+      "patches": [],
+      "package_license_declarations": [
+        "Apache License 2.0",
+        "BSD"
+      ]
+    },
+    {
+      "name": "mcu_ws/extra/control_msgs",
+      "repository": "https://github.com/ros-controls/control_msgs",
+      "commit": "bafde7e613448f182694fbfe8f3189da1944bc90",
+      "tree": "558ed0963aa0fa030db26dfb664c766c9e80a1da",
+      "source_tree_sha256": "d4e0a9271353fa4d3c0a86532818752d8921e6430af99231fa1b453b2afd2f41",
+      "path": "mcu_ws/extra/control_msgs",
+      "license_file": "LICENSE",
+      "license_and_notice_paths": [
+        "LICENSE"
+      ],
+      "patches": [],
+      "package_license_declarations": [
+        "BSD-3-Clause"
+      ]
+    },
+    {
+      "name": "host/micro_ros_setup",
+      "repository": "https://github.com/micro-ROS/micro_ros_setup.git",
+      "commit": "ed45678c6c0b567277b019f61c395add51c0783e",
+      "tree": "801b18611a3dd38a0dc153d6215691ad384f9573",
+      "source_tree_sha256": "492322433f10969468633b2ceb25a537205ed570636dfccc4aebbe76ca2ee37c",
+      "path": "host/micro_ros_setup",
+      "license_file": "LICENSE",
+      "license_and_notice_paths": [
+        "LICENSE",
+        "NOTICE"
+      ],
+      "patches": [],
+      "package_license_declarations": [
+        "APL2",
+        "Apache-2.0"
+      ]
+    },
+    {
+      "name": "host/micro-ROS-Agent",
+      "repository": "https://github.com/micro-ROS/micro-ROS-Agent.git",
+      "commit": "7c932329ad5591ef23942ef1962534258c16b000",
+      "tree": "9e8b22ad07d27f7794097406a871ef03b7108939",
+      "source_tree_sha256": "e22532987cdeb70139d017f72072722fec5ed179069d764bbb1ab4f17359abee",
+      "path": "host/micro-ROS-Agent",
+      "license_file": "LICENSE",
+      "license_and_notice_paths": [
+        "LICENSE",
+        "NOTICE"
+      ],
+      "patches": [],
+      "package_license_declarations": [
+        "Apache License 2.0"
+      ]
+    },
+    {
+      "name": "host/Micro-XRCE-DDS-Agent",
+      "repository": "https://github.com/eProsima/Micro-XRCE-DDS-Agent.git",
+      "commit": "73622810d984349b80bbac0ef55fc0b694d62222",
+      "tree": "30de05fce045d2cc40c3b911f4dc5085b24f1ab4",
+      "source_tree_sha256": "973c53c0c0dbf224b03afa3bd4d88e561102ae97cca3acdf45eddd59b2ffdb21",
+      "path": "host/Micro-XRCE-DDS-Agent",
+      "license_file": "LICENSE",
+      "license_and_notice_paths": [
+        "LICENSE"
+      ],
+      "patches": [],
+      "package_license_declarations": []
+    },
+    {
+      "name": "host/Fast-CDR",
+      "repository": "https://github.com/eProsima/Fast-CDR.git",
+      "commit": "757d5e422253568c487ad97c22e44680fc1ddbaf",
+      "tree": "ae95785e8949065fdb96ea9c06999398240c5865",
+      "source_tree_sha256": "85b40ceaef76552342aec806b6f6444d9da3ed5f15f399884437efdf932b602f",
+      "path": "host/Fast-CDR",
+      "license_file": "LICENSE",
+      "license_and_notice_paths": [
+        "LICENSE"
+      ],
+      "patches": [],
+      "package_license_declarations": [
+        "Apache 2.0"
+      ]
+    },
+    {
+      "name": "host/Fast-DDS",
+      "repository": "https://github.com/eProsima/Fast-DDS.git",
+      "commit": "b904a7428b97da7ea2f5cab93488440bacbe3b8a",
+      "tree": "3e3084e8e42e562b3fabe653e4693def758b3029",
+      "source_tree_sha256": "a8b5ebf7c94f0063de0b9bb0995dff785b5caba00a18cc974cab907955b24215",
+      "path": "host/Fast-DDS",
+      "license_file": "LICENSE",
+      "license_and_notice_paths": [
+        "LICENSE",
+        "thirdparty/boost/LICENSE.TXT",
+        "thirdparty/filewatch/LICENSE"
+      ],
+      "patches": [],
+      "package_license_declarations": [
+        "Apache-2.0"
+      ]
+    },
+    {
+      "name": "host/rmw_fastrtps",
+      "repository": "https://github.com/ros2/rmw_fastrtps.git",
+      "commit": "6bba0a746ba362ead10585bf4f4bbc49d62e0955",
+      "tree": "4fdf93dcd5de541ededa919369a3608038af72f6",
+      "source_tree_sha256": "63c7e5a999ef6d611d5ebff6c2f1db523dff89f54cf69c1c2188107c6d9fe301",
+      "path": "host/rmw_fastrtps",
+      "license_file": "LICENSE",
+      "license_and_notice_paths": [
+        "LICENSE"
+      ],
+      "patches": [],
+      "package_license_declarations": [
+        "Apache License 2.0"
+      ]
+    },
+    {
+      "name": "host/rosidl_typesupport_fastrtps",
+      "repository": "https://github.com/ros2/rosidl_typesupport_fastrtps.git",
+      "commit": "b883555055cce17982a22172a42ef557ef40bac5",
+      "tree": "738efe75d05c86320bee0fd38700ac8370991141",
+      "source_tree_sha256": "3fd841a19be8a370d17af103b9c329755ea73aa08c3d1344e1ce6bf7f0af5bef",
+      "path": "host/rosidl_typesupport_fastrtps",
+      "license_file": "LICENSE",
+      "license_and_notice_paths": [
+        "LICENSE"
+      ],
+      "patches": [],
+      "package_license_declarations": [
+        "Apache License 2.0"
+      ]
+    },
+    {
+      "name": "host/foonathan_memory_vendor",
+      "repository": "https://github.com/eProsima/foonathan_memory_vendor.git",
+      "commit": "347cb67581e51273a612780eb256a3c134c10bae",
+      "tree": "4b1e0fc0a44858a061dfad2c0a2088be2a6f670c",
+      "source_tree_sha256": "fe5b260e1d6acfafe025f02606b8a67096a8031da07b1f38a1d165ff8fc4c32b",
+      "path": "host/foonathan_memory_vendor",
+      "license_file": "LICENSE",
+      "license_and_notice_paths": [
+        "LICENSE"
+      ],
+      "patches": [],
+      "package_license_declarations": [
+        "Apache License 2.0",
+        "zlib License"
+      ]
+    },
+    {
+      "name": "host/rmw_dds_common",
+      "repository": "https://github.com/ros2/rmw_dds_common.git",
+      "commit": "2e3ebf31850a8b05430fb44230ead2d566b8ff1d",
+      "tree": "86ac2fc3eba63b276989a43e96cb547d48b26230",
+      "source_tree_sha256": "fe7b682c0c48011b331ec469baf643b005af36b6978de063587293df24ae4576",
+      "path": "host/rmw_dds_common",
+      "license_file": "LICENSE",
+      "license_and_notice_paths": [
+        "LICENSE"
+      ],
+      "patches": [],
+      "package_license_declarations": [
+        "Apache License 2.0"
+      ]
+    },
+    {
+      "name": "host/rclcpp",
+      "repository": "https://github.com/ros2/rclcpp.git",
+      "commit": "35b821a9fb1f937bfbd9c741b7e3353e101d9593",
+      "tree": "cd73ea16734da788ac26be3d45f57afac7aebd3b",
+      "source_tree_sha256": "693a21b3462346f1871432d07f2ab07eec00e9fbf1950f02f2a11562b093cab9",
+      "path": "host/rclcpp",
+      "license_file": "LICENSE",
+      "license_and_notice_paths": [
+        "LICENSE"
+      ],
+      "patches": [],
+      "package_license_declarations": [
+        "Apache License 2.0"
+      ]
+    },
+    {
+      "name": "host/foonathan_memory",
+      "repository": "https://github.com/eProsima/memory.git",
+      "commit": "1de8562aa2b8241ca3d562ddc6d1e9a5cfc07e94",
+      "tree": "5e263504ce5ddc58492a5b383daae0dfd7cb349e",
+      "source_tree_sha256": "75cfe02c7f63be586b4b5d937063bd895f82cc8e38d03722b5b20a1b5505720c",
+      "path": "host/foonathan_memory",
+      "license_file": "LICENSE",
+      "license_and_notice_paths": [
+        "LICENSE"
+      ],
+      "patches": [],
+      "package_license_declarations": []
+    },
+    {
+      "name": "host/agent-foonathan-memory",
+      "repository": "https://github.com/foonathan/memory.git",
+      "commit": "0f0775770fd1c506fa9c5ad566bd6ba59659db66",
+      "tree": "a8275df4542b8990189f05141d5b2775d8ae24a6",
+      "source_tree_sha256": "cadc72c1fd69e0f33617179389e365a9879d2b91e365533c05a388ead7d28655",
+      "path": "host/agent-foonathan-memory",
+      "license_file": "LICENSE",
+      "license_and_notice_paths": [
+        "LICENSE"
+      ],
+      "patches": [],
+      "package_license_declarations": []
+    },
+    {
+      "name": "host/google-googletest",
+      "repository": "https://github.com/google/googletest.git",
+      "commit": "e2239ee6043f73722e7aa812a459f54a28552929",
+      "tree": "8cf1e36614fc6ca89eb70fa2aeaad0b4ebf0c34a",
+      "source_tree_sha256": "5f0c21be5f9fdbbe5601ba8794521acf30a31ab12a263a14e0ec03c179c1da69",
+      "path": "host/google-googletest",
+      "license_file": "LICENSE",
+      "license_and_notice_paths": [
+        "LICENSE"
+      ],
+      "patches": [],
+      "package_license_declarations": []
+    },
+    {
+      "name": "host/libyaml",
+      "repository": "https://github.com/yaml/libyaml.git",
+      "commit": "2c891fc7a770e8ba2fec34fc6b545c672beb37e6",
+      "tree": "2425bd5c19e2fae007cf12fed7991c066d9b47f6",
+      "source_tree_sha256": "7b2974f5c8b658cf0b9629aae96cb028ba7b3deda089a0e9c31577a0182c2f89",
+      "path": "host/libyaml",
+      "license_file": "License",
+      "license_and_notice_paths": [
+        "License"
+      ],
+      "patches": [],
+      "package_license_declarations": []
+    },
+    {
+      "name": "host/uncrustify",
+      "repository": "https://github.com/uncrustify/uncrustify.git",
+      "commit": "b8c95286f70ef8e0e83bd055a3a7aabb614a0781",
+      "tree": "4f2599b233a03bc7adfe396e20ea7556a27e8145",
+      "source_tree_sha256": "90aae52469cbe551e121c5a05536d028d558fc3b44f2aa60cb54521c9bda6eb7",
+      "path": "host/uncrustify",
+      "license_file": "COPYING",
+      "license_and_notice_paths": [
+        "COPYING"
+      ],
+      "patches": [],
+      "package_license_declarations": []
+    },
+    {
+      "name": "host/spdlog",
+      "repository": "https://github.com/gabime/spdlog.git",
+      "commit": "eb3220622e73a4889eee355ffa37972b3cac3df5",
+      "tree": "5ea770ca83afe61d23f42a94e30b203ad379a2e1",
+      "source_tree_sha256": "8277ce9b14459bb6e2d430e40bfe6d7c1d933e28255d59d82e939ff8f682302a",
+      "path": "host/spdlog",
+      "license_file": "LICENSE",
+      "license_and_notice_paths": [
+        "LICENSE"
+      ],
+      "patches": [],
+      "package_license_declarations": []
+    },
+    {
+      "name": "host/Micro-XRCE-DDS-Client",
+      "repository": "https://github.com/eProsima/Micro-XRCE-DDS-Client.git",
+      "commit": "d44dc3fa0c488376e34d26ed92853f1c66dcb670",
+      "tree": "a662af0a0efb7c70bee70cec283ff373e0e8295a",
+      "source_tree_sha256": "d4a52c5505d268acba4ea99ea5379e2ff421e68168609b267f389ff128809100",
+      "path": "host/Micro-XRCE-DDS-Client",
+      "license_file": "LICENSE",
+      "license_and_notice_paths": [
+        "LICENSE"
+      ],
+      "patches": [],
+      "package_license_declarations": []
+    },
+    {
+      "name": "host/tinyxml2",
+      "repository": "https://github.com/leethomason/tinyxml2.git",
+      "commit": "8c8293ba8969a46947606a93ff0cb5a083aab47a",
+      "tree": "26f4f96202a0715c108329016704912b38180961",
+      "source_tree_sha256": "0e12b831a059c7e453fa8db8634f065277cecd007042e0cb836dbec82f919671",
+      "path": "host/tinyxml2",
+      "license_file": "tinyxml2.h",
+      "license_and_notice_paths": [
+        "tinyxml2.h",
+        "tinyxml2.cpp"
+      ],
+      "patches": [],
+      "package_license_declarations": []
+    },
+    {
+      "name": "host/asio",
+      "repository": "https://github.com/chriskohlhoff/asio.git",
+      "commit": "ed6aa8a13d51dfc6c00ae453fc9fb7df5d6ea963",
+      "tree": "becd5f4133808e1dbe0be7901252ffba568c2dc7",
+      "source_tree_sha256": "c17524442ae12a71d0118815835bc1763e76da1b6b66b034db6cb3ab48708762",
+      "path": "host/asio",
+      "license_file": "asio/LICENSE_1_0.txt",
+      "license_and_notice_paths": [
+        "asio/LICENSE_1_0.txt"
+      ],
+      "patches": [],
+      "package_license_declarations": []
+    },
+    {
+      "name": "host/Fast-CDR-gitlink",
+      "repository": "https://github.com/eProsima/Fast-CDR.git",
+      "commit": "1bc9c919311ffce555b445560bf7ae062a4e1c72",
+      "tree": "077c6e8500750247c136abcdaaafc32877d749d1",
+      "source_tree_sha256": "f4784eec658bed422f25fc5cd57042a7282f52043370b3abb6d5034b75dceb36",
+      "path": "host/Fast-CDR-gitlink",
+      "license_file": "LICENSE",
+      "license_and_notice_paths": [
+        "LICENSE"
+      ],
+      "patches": [],
+      "package_license_declarations": []
+    },
+    {
+      "name": "host/android-ifaddrs",
+      "repository": "https://github.com/michalsrb/android-ifaddrs.git",
+      "commit": "7b1ce82817226e481d3cda0a5d06b66ebcc211f8",
+      "tree": "4b10178df680ac8b81fa465baaf04ca7174b634a",
+      "source_tree_sha256": "3813da3424eca4fcdfd015a70c477dace03718a32bf22dccf246054dc5712fa7",
+      "path": "host/android-ifaddrs",
+      "license_file": "ifaddrs.c",
+      "license_and_notice_paths": [
+        "ifaddrs.c",
+        "ifaddrs.h"
+      ],
+      "patches": [],
+      "package_license_declarations": []
+    }
+  ],
+  "source_families": [
+    "Firmware/src/modules/tools",
+    "Firmware/src/modules/tools/endstops",
+    "Firmware/src/modules/tools/extruder",
+    "Firmware/src/modules/tools/filamentdetector",
+    "Firmware/src/modules/tools/laser",
+    "Firmware/src/modules/tools/lathe",
+    "Firmware/src/modules/tools/lathe/els",
+    "Firmware/src/modules/tools/switch",
+    "Firmware/src/modules/tools/temperaturecontrol",
+    "Firmware/src/modules/tools/temperatureswitch",
+    "Firmware/src/modules/tools/zprobe",
+    "Firmware/src/modules/utils",
+    "Firmware/src/modules/utils/buttonbox",
+    "Firmware/src/modules/utils/currentcontrol",
+    "Firmware/src/modules/utils/display",
+    "Firmware/src/modules/utils/display/max7219",
+    "Firmware/src/modules/utils/display/st7920",
+    "Firmware/src/modules/utils/display/st7920/fonts",
+    "Firmware/src/modules/utils/display/tm1638",
+    "Firmware/src/modules/utils/drillcycles",
+    "Firmware/src/modules/utils/dro",
+    "Firmware/src/modules/utils/killbutton",
+    "Firmware/src/modules/utils/microros",
+    "Firmware/src/modules/utils/mpg",
+    "Firmware/src/modules/utils/network",
+    "Firmware/src/modules/utils/network/wget",
+    "Firmware/src/modules/utils/player"
+  ],
+  "candidate_build_inputs": {
+    "requirements_lock_sha256": "86f8a6b54b139f224832d653269fa474bdc0e494829a8d79d97401da44f6ebb3",
+    "wheelhouse_manifest_sha256": "76c87f78d81e27ea33fa9b071cddfad4d948e04622eb3a6973a978aa93966798",
+    "historical_source_archive_sha256": "3fb5ab98d94125942f948b888e251e7b523fb05369110ec844cc3eedfc5ff355"
+  },
+  "candidate_host_image": {
+    "reference": "microros/micro-ros-agent@sha256:76b7a4382ea1d34f65027449c518335dea5641154bcaa62bfe84b1691eb33c53",
+    "package_inventory": "documentation/micro-ros/agent-image-packages.tsv",
+    "package_inventory_sha256": "d6a34a8fd29e1c3898eda4438aa26e4f18e9f8ca53fdacb966186f04655141b9",
+    "qualification": "unverified"
+  },
+  "bundled_trees": {
+    "DFUBootloader": "97e891d7af893b9d229a317d4b97fc8a61b240e8",
+    "Firmware/Hal/STM32H7xx_HAL_Driver": "87f5e5aa71c07fdc6ec0dba02c390b0b1ca24d6a",
+    "Firmware/Hal/network": "cb5cca7d9312f31ca745af36eebcf6c35b569a33",
+    "Firmware/Hal/sdmmc": "6a6850e74e85bfe10b0f7dd18373d6b10174bd28",
+    "Firmware/Hal/src": "3221fbc2e66bef1215229df912b2240d9bd2f174",
+    "Firmware/Hal/usb": "c06390c7fcc0e2207cf1777d006ae9bf4c5281eb",
+    "Firmware/RTOS": "c2228a86f7038ec4fe3383b36f586cd947b324e7",
+    "flashloader": "3247091c73eb99857b9832dd89b8085d0f6669a6"
+  }
+}

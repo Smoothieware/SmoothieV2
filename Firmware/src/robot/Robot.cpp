@@ -587,7 +587,7 @@ void Robot::on_halt(bool flg)
 
     if(flg) {
         for(auto a : actuators) {
-            a->enable(false);
+            if(!(microros_hooks::enabled && microros_hooks::in_safety_task())) a->enable(false); // driver SPI waits on a lock: deferred to the command thread
             a->stop_moving();
         }
         s_value = 0;

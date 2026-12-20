@@ -89,7 +89,7 @@ bool dispatch_line(OutputStream& os, const char *ln)
     configASSERT(strncmp(pcTaskGetName(NULL), "CommandThread", configMAX_TASK_NAME_LEN - 1) == 0);
 
     // need a mutable copy
-    std::string line(ln);
+    std::string line(ln); if(microros_hooks::enabled && !microros_hooks::legacy_admit(os, ln)) return true;
     // map some special M codes to commands as they violate the gcode spec and pass a string parameter
     // M23, M32, M117, M30 => m23, m32, m117, rm and handle as a command
     // also M28
@@ -99,7 +99,7 @@ bool dispatch_line(OutputStream& os, const char *ln)
     else if(line.rfind("M117 ", 0) == 0) line[0] = 'm';
     else if(line.rfind("M28 ", 0) == 0) {
         // handle save to file:- M28 filename
-        const char *upload_filename = line.substr(4).c_str();
+        const char *upload_filename = microros_hooks::enabled ? microros_hooks::upload_name(line.c_str()) : line.substr(4).c_str();
         upload_fp = fopen(upload_filename, "w");
         if(upload_fp != nullptr) {
             os.set_uploading(true);
@@ -676,7 +676,7 @@ void safe_sleep(uint32_t ms)
         vTaskDelay(delayms);
         // presumably there is a long running command that
         // may need Outputstream which will set done flag when it is done
-        handle_query(false);
+        handle_query(false); if(microros_hooks::enabled) microros_hooks::pump_renewals();
 
         if(ms > 10) {
             ms -= 10;

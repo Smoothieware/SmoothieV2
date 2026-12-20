@@ -34,7 +34,7 @@ class Player : public Module {
         void suspend_part2();
         static void play_thread(void *);
         void player_thread();
-        static OutputStream nullos;
+        static OutputStream nullos; friend class JobBinding; // micro-ROS typed job boundary
         static Player *instance;
         std::string filename;
         std::string after_suspend_gcode;

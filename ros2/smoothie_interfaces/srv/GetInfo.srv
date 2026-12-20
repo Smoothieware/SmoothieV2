@@ -1,0 +1,4 @@
+uint16 interface_major
+---
+Result result
+FirmwareInfo info

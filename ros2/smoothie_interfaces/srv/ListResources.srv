@@ -1,0 +1,11 @@
+# Zero generation selects the current registry; later pages use the returned value.
+uint32 generation
+uint16 cursor
+string<=32 family
+---
+Result result
+uint32 generation
+uint16 total
+uint16 next_cursor
+bool more
+ResourceDescriptor[<=4] resources

@@ -1,0 +1,8 @@
+uint8 READ=1
+uint8 WRITE=2
+CommandHeader header
+string<=32 resource_id
+uint8 operation
+bool value
+---
+Receipt receipt

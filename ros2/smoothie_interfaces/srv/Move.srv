@@ -1,0 +1,20 @@
+# Absolute machine coordinates; supported frame is "machine".
+CommandHeader header
+string<=32 coordinate_frame
+AxisTarget[<=6] targets
+# Metres per second and radians per second, respectively.
+float64 linear_speed
+float64 angular_speed
+uint32 max_duration_ms
+# Optional arc in the X-Y plane (G17) ending at the x and y targets, which must
+# both be given. The centre is absolute, machine frame, metres. Other axes move
+# linearly (helix). Start equal to end draws a full circle.
+uint8 ARC_NONE=0
+uint8 ARC_CLOCKWISE=1
+uint8 ARC_COUNTERCLOCKWISE=2
+uint8 arc_direction
+float64 arc_center_x
+float64 arc_center_y
+---
+# Receipt confirms ingress only; query the request for admission and completion.
+Receipt receipt

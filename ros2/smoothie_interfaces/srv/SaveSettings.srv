@@ -1,0 +1,8 @@
+uint8 EFFECTIVE=1
+uint8 STAGED=2
+CommandHeader header
+uint32 expected_generation
+uint8 mode
+string<=32[<=8] setting_ids
+---
+Receipt receipt

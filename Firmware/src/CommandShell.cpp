@@ -2376,7 +2376,7 @@ bool CommandShell::line_editor_cmd(std::string& params, OutputStream& os)
             char buf[256];
             int n = line_editor->get_line(buf, sizeof(buf) - 1);
             buf[n - 1] = 0;
-            send_message_queue(buf, pos);
+            if(microros_hooks::enabled && n > MAX_LINE_LENGTH) pos->puts("error:Discarding long line\n"); else send_message_queue(buf, pos);
         }
     };
 

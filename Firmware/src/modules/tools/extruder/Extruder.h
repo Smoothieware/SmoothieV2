@@ -45,7 +45,7 @@ private:
 
     float tool_offset[3] {0, 0, 0};
 
-    float extruder_multiplier;          // flow rate 1.0 == 100%
+    float extruder_multiplier; friend class ToolBinding; // flow rate 1.0 == 100%
     float filament_diameter;            // filament diameter
     float volumetric_multiplier;
     float max_volumetric_rate;      // used for calculating volumetric rate in mm³/sec
@@ -70,4 +70,8 @@ private:
         bool saved_selected: 1;
         bool g92e0_detected: 1;
     };
+#ifdef SMOOTHIE_MICROROS
+public:
+    uint8_t get_tool_id() const { return tool_id; } // selects actuator A_AXIS + tool_id
+#endif
 };

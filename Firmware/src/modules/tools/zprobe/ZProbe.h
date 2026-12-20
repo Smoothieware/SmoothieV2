@@ -41,7 +41,7 @@ private:
     bool handle_gcode(GCode& gcode, OutputStream& os);
     bool handle_mcode(GCode& gcode, OutputStream& os);
     void probe_XYZ(GCode& gc, OutputStream& os, uint8_t axismask);
-    void read_probe(void);
+    void read_probe(void); friend class ProbeBinding; // micro-ROS guarded probe (no members added)
 
     float slow_feedrate;
     float fast_feedrate;

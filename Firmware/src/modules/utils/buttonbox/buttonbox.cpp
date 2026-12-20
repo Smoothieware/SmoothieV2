@@ -1,5 +1,5 @@
 #include "buttonbox.h"
-
+#include "main.h"
 #include "ConfigReader.h"
 #include "SlowTicker.h"
 #include "Consoles.h"
@@ -220,13 +220,13 @@ void ButtonBox::button_tick()
                     // suspend
                     cmd = "M600";
                 }
-                send_message_queue(cmd, &os, false);
+                if(!(microros_hooks::enabled && strlen(cmd) >= MAX_LINE_LENGTH)) send_message_queue(cmd, &os, false);
 
             } else {
                 // Do not block and if queue was full the command is not sent
                 // so we do not change the state of the button that caused this so it tries again
                 // next tick if the button has not changed since.
-                if(send_message_queue(cmd, &os, false)) {
+                if(!(microros_hooks::enabled && strlen(cmd) >= MAX_LINE_LENGTH) && send_message_queue(cmd, &os, false)) {
                     i.state = new_state;
                 }
             }

@@ -1,0 +1,9 @@
+uint8 TRANSIENT=1
+uint8 STAGE_FOR_SAVE=2
+CommandHeader header
+string<=32 name
+SettingValue value
+uint32 expected_generation
+uint8 mode
+---
+Receipt receipt

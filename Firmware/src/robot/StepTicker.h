@@ -80,5 +80,5 @@ private:
     uint8_t feed_hold_state{0};
 
     volatile bool running{false};
-    static bool started;
+    static bool started; friend class MotionBinding; // micro-ROS STOP: drops a held block
 };

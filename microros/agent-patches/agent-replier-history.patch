@@ -1,0 +1,13 @@
+--- a/src/cpp/middleware/fastdds/FastDDSMiddleware.cpp	2026-11-26 19:26:54.549806609 +0100
++++ b/src/cpp/middleware/fastdds/FastDDSMiddleware.cpp	2026-11-26 19:26:55.001397598 +0100
+@@ -741,6 +741,10 @@
+         attrs.publisher.historyMemoryPolicy = fastrtps::rtps::PREALLOCATED_WITH_REALLOC_MEMORY_MODE;
+         attrs.subscriber.historyMemoryPolicy = fastrtps::rtps::PREALLOCATED_WITH_REALLOC_MEMORY_MODE;
+         attrs.subscriber.qos.m_reliability.kind = fastdds::dds::RELIABLE_RELIABILITY_QOS;
++        /* The default history keeps one sample, so two clients calling one
++         * service at about the same time overwrite each other's request. */
++        attrs.subscriber.topic.historyQos.depth = 16;
++        attrs.publisher.topic.historyQos.depth = 16;
+ 
+         std::shared_ptr<FastDDSReplier> replier = create_replier(participant, attrs);
+         if (nullptr == replier)

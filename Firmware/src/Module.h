@@ -70,8 +70,18 @@ private:
     // set if sucessfully registered
     bool added{false};
 
-    static bool halted;
+    static bool halted; friend struct ModuleInventory;
 };
 
 // this puts the address of the create function in a known area for main to call to create the module(s)
 #define REGISTER_MODULE(n, m) __attribute__ ((used,section(".registered_modules"))) static uint32_t RM_##n= (uint32_t)m;
+
+#ifdef SMOOTHIE_MICROROS
+// Read-only walk of the module registry for micro-ROS discovery. Declared at
+// the end of the file so the feature-disabled build keeps its line numbers.
+struct ModuleInventory {
+    // Visits every registered module once; instance is "" for a singleton.
+    using visitor_t = void (*)(void *context, const char *group, const char *instance, Module *module);
+    static void for_each(visitor_t visit, void *context);
+};
+#endif

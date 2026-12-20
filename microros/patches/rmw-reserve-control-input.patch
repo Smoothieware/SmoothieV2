@@ -1,0 +1,81 @@
+diff --git a/rmw_microxrcedds_c/src/rmw_microros_internal/types.h b/rmw_microxrcedds_c/src/rmw_microros_internal/types.h
+index b274c11..8172557 100644
+--- a/rmw_microxrcedds_c/src/rmw_microros_internal/types.h
++++ b/rmw_microxrcedds_c/src/rmw_microros_internal/types.h
+@@ -343,6 +343,11 @@ void rmw_uxrce_fini_topic_memory(
+ 
+ // Memory pools functions
+ 
++// Smoothie: keep `count` static input buffers available to `entity` (NULL clears).
++void rmw_uxrce_reserve_static_input_buffers(
++  const void * entity,
++  size_t count);
++
+ rmw_uxrce_mempool_item_t * rmw_uxrce_get_static_input_buffer_for_entity(
+   void * entity,
+   const rmw_qos_profile_t qos);
+diff --git a/rmw_microxrcedds_c/src/types.c b/rmw_microxrcedds_c/src/types.c
+index 2b6b1dc..234c32b 100644
+--- a/rmw_microxrcedds_c/src/types.c
++++ b/rmw_microxrcedds_c/src/types.c
+@@ -237,6 +237,37 @@ size_t rmw_uxrce_count_static_input_buffer_for_entity(
+   return count;
+ }
+ 
++// Smoothie: input buffers held back for one entity (the lease Control
++// service), so that requests for other entities can never take the last
++// buffers that entity needs. Other entities' requests are dropped instead.
++static const void * reserved_input_entity = NULL;
++static size_t reserved_input_count = 0;
++
++void rmw_uxrce_reserve_static_input_buffers(
++  const void * entity,
++  size_t count)
++{
++  UXR_LOCK(&static_buffer_memory.mutex);
++  reserved_input_entity = entity;
++  reserved_input_count = entity != NULL ? count : 0;
++  UXR_UNLOCK(&static_buffer_memory.mutex);
++}
++
++static bool may_take_static_input_buffer(
++  const void * entity)
++{
++  if (reserved_input_entity == NULL || entity == reserved_input_entity) {
++    return true;
++  }
++  size_t held = rmw_uxrce_count_static_input_buffer_for_entity((void *)reserved_input_entity);
++  size_t shortfall = held < reserved_input_count ? reserved_input_count - held : 0;
++  size_t free_count = 0;
++  for (rmw_uxrce_mempool_item_t * item = static_buffer_memory.freeitems; item != NULL; item = item->next) {
++    free_count++;
++  }
++  return free_count > shortfall;
++}
++
+ rmw_uxrce_mempool_item_t * rmw_uxrce_get_static_input_buffer_for_entity(
+   void * entity,
+   const rmw_qos_profile_t qos)
+@@ -245,18 +276,19 @@ rmw_uxrce_mempool_item_t * rmw_uxrce_get_static_input_buffer_for_entity(
+ 
+   UXR_LOCK(&static_buffer_memory.mutex);
+   size_t count = rmw_uxrce_count_static_input_buffer_for_entity(entity);
++  bool may_take = may_take_static_input_buffer(entity);
+   switch (qos.history) {
+     case RMW_QOS_POLICY_HISTORY_UNKNOWN:
+     case RMW_QOS_POLICY_HISTORY_SYSTEM_DEFAULT:
+     case RMW_QOS_POLICY_HISTORY_KEEP_LAST:
+-      if (qos.depth == 0 || count < qos.depth) {
++      if ((qos.depth == 0 || count < qos.depth) && may_take) {
+         ret = get_memory(&static_buffer_memory);
+-      } else {
++      } else if (count > 0) {
+         ret = rmw_uxrce_find_static_input_buffer_by_owner(entity);
+       }
+       break;
+     case RMW_QOS_POLICY_HISTORY_KEEP_ALL:
+-      if (qos.depth == 0 || count < qos.depth) {
++      if ((qos.depth == 0 || count < qos.depth) && may_take) {
+         ret = get_memory(&static_buffer_memory);
+       } else {
+         // There aren't more slots for this entity

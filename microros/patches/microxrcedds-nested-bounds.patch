@@ -1,0 +1,43 @@
+--- a/rosidl_typesupport_microxrcedds_c/resource/msg__type_support_c.c.em
++++ b/rosidl_typesupport_microxrcedds_c/resource/msg__type_support_c.c.em
+@@ -506,6 +506,12 @@
+ @[      if isinstance(member.type.value_type, BasicType)]@
+     const size_t array_size = @(member.type.size);
+     current_alignment += ucdr_alignment(current_alignment, sizeof(@(get_suffix(member.type.value_type.typename)))) + (array_size * sizeof(@(get_suffix(member.type.value_type.typename))));
++@[      elif isinstance(member.type.value_type, NamespacedType)]@
++    for (size_t i = 0; i < @(member.type.size); ++i) {
++      bool element_bounded = false;
++      current_alignment += max_serialized_size_@('__'.join(member.type.value_type.namespaced_name()))(&element_bounded, current_alignment);
++      *full_bounded = *full_bounded && element_bounded;
++    }
+ @[      else]@
+     *full_bounded = false;
+ @[      end if]@
+@@ -514,6 +520,13 @@
+     const size_t max_sequence_size = @(member.type.maximum_size);
+     current_alignment += ucdr_alignment(current_alignment, MICROXRCEDDS_PADDING) + MICROXRCEDDS_PADDING;
+     current_alignment += ucdr_alignment(current_alignment, sizeof(@(get_suffix(member.type.value_type.typename)))) + (max_sequence_size * sizeof(@(get_suffix(member.type.value_type.typename))));
++@[      elif isinstance(member.type.value_type, NamespacedType)]@
++    current_alignment += ucdr_alignment(current_alignment, MICROXRCEDDS_PADDING) + MICROXRCEDDS_PADDING;
++    for (size_t i = 0; i < @(member.type.maximum_size); ++i) {
++      bool element_bounded = false;
++      current_alignment += max_serialized_size_@('__'.join(member.type.value_type.namespaced_name()))(&element_bounded, current_alignment);
++      *full_bounded = *full_bounded && element_bounded;
++    }
+ @[      else]@
+     *full_bounded = false;
+ @[      end if]@
+@@ -527,8 +540,11 @@
+   current_alignment += ucdr_alignment(current_alignment, MICROXRCEDDS_PADDING) + MICROXRCEDDS_PADDING;
+   current_alignment += @(member.type.maximum_size) + 1;
+ @[  elif isinstance(member.type, NamespacedType)]@
+-  current_alignment +=
+-    max_serialized_size_@('__'.join(member.type.namespaced_name()))(full_bounded, current_alignment);
++  {
++    bool member_bounded = false;
++    current_alignment += max_serialized_size_@('__'.join(member.type.namespaced_name()))(&member_bounded, current_alignment);
++    *full_bounded = *full_bounded && member_bounded;
++  }
+ @[  else]@
+   *full_bounded = false;
+ @[  end if]@

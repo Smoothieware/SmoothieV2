@@ -1,0 +1,6 @@
+uint8 ACTIVATE=1
+uint8 DEACTIVATE=2
+CommandHeader header
+uint8 operation
+---
+Receipt receipt

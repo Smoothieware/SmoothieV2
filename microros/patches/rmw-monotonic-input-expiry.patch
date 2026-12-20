@@ -1,0 +1,69 @@
+--- a/rmw_microxrcedds_c/src/callbacks.c
++++ b/rmw_microxrcedds_c/src/callbacks.c
+@@ -13,6 +13,7 @@
+ // limitations under the License.
+ 
+ #include <rmw_microros_internal/callbacks.h>
++#include <uxr/client/util/time.h>
+ #include "./rmw_microros_internal/error_handling_internal.h"
+ 
+ void on_status(
+@@ -98,7 +99,7 @@
+       } else {
+         static_buffer->owner = (void *) custom_subscription;
+         static_buffer->length = length;
+-        static_buffer->timestamp = rmw_uros_epoch_nanos();
++        static_buffer->timestamp = uxr_nanos();
+         static_buffer->entity_type = RMW_UXRCE_ENTITY_TYPE_SUBSCRIPTION;
+       }
+ 
+@@ -158,7 +159,7 @@
+         static_buffer->owner = (void *) custom_service;
+         static_buffer->length = length;
+         static_buffer->related.sample_id = *sample_id;
+-        static_buffer->timestamp = rmw_uros_epoch_nanos();
++        static_buffer->timestamp = uxr_nanos();
+         static_buffer->entity_type = RMW_UXRCE_ENTITY_TYPE_SERVICE;
+       }
+ 
+@@ -219,7 +220,7 @@
+         static_buffer->owner = (void *) custom_client;
+         static_buffer->length = length;
+         static_buffer->related.reply_id = reply_id;
+-        static_buffer->timestamp = rmw_uros_epoch_nanos();
++        static_buffer->timestamp = uxr_nanos();
+         static_buffer->entity_type = RMW_UXRCE_ENTITY_TYPE_CLIENT;
+       }
+       UXR_UNLOCK(&static_buffer_memory.mutex);
+--- a/rmw_microxrcedds_c/src/types.c
++++ b/rmw_microxrcedds_c/src/types.c
+@@ -13,6 +13,7 @@
+ // limitations under the License.
+ 
+ #include <rmw_microros_internal/types.h>
++#include <uxr/client/util/time.h>
+ 
+ #ifdef HAVE_C_TYPESUPPORT
+ #include <rosidl_typesupport_microxrcedds_c/identifier.h>
+@@ -300,7 +301,7 @@
+   UXR_LOCK(&static_buffer_memory.mutex);
+ 
+   rmw_uxrce_mempool_item_t * static_buffer_item = static_buffer_memory.allocateditems;
+-  int64_t now_ns = rmw_uros_epoch_nanos();
++  int64_t now_ns = uxr_nanos();
+ 
+   while (static_buffer_item != NULL) {
+     rmw_uxrce_static_input_buffer_t * data =
+@@ -328,8 +329,10 @@
+ 
+     rmw_uxrce_mempool_item_t * aux_next = static_buffer_item->next;
+ 
+-    int64_t expiration_time = data->timestamp + rmw_time_total_nsec(lifespan);
+-    if (expiration_time < now_ns || data->timestamp > now_ns) {
++    // Elapsed-time comparison avoids overflow for long lifespans.
++    if (data->timestamp > now_ns ||
++      (uint64_t)now_ns - (uint64_t)data->timestamp > (uint64_t)rmw_time_total_nsec(lifespan))
++    {
+       put_memory(&static_buffer_memory, static_buffer_item);
+     }
+ 

@@ -302,6 +302,9 @@
         eSocketSelectEvent,    /*11: Send a message to the IP-task for select(). */
         eSocketSignalEvent,    /*12: A socket must be signalled. */
         eSocketSetDeleteEvent, /*13: A socket set must be deleted. */
+        #ifdef SMOOTHIE_MICROROS
+            eSocketCloseRequestEvent, /* Optional acknowledged UDP close. */
+        #endif
     } eIPEvent_t;
 
 /**
@@ -684,7 +687,7 @@
     typedef struct UDPSOCKET
     {
         List_t xWaitingPacketsList;   /**< Incoming packets */
-        #if ( ipconfigUDP_MAX_RX_PACKETS > 0 )
+        #if ( ipconfigUDP_MAX_RX_PACKETS > 0 ) || defined( SMOOTHIE_MICROROS )
             UBaseType_t uxMaxPackets; /**< Protection: limits the number of packets buffered per socket */
         #endif /* ipconfigUDP_MAX_RX_PACKETS */
         #if ( ipconfigUSE_CALLBACKS == 1 )
@@ -842,6 +845,10 @@
  * Close a socket
  */
     void * vSocketClose( FreeRTOS_Socket_t * pxSocket );
+    #ifdef SMOOTHIE_MICROROS
+        void vUdpCloseRequest( void * pvRequest );
+        BaseType_t xUdpReceiveQueueHasCapacity( const FreeRTOS_Socket_t * pxSocket );
+    #endif
 
 /*
  * Send the event eEvent to the IP task event queue, using a block time of

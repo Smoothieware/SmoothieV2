@@ -1,0 +1,20 @@
+# Admission and eventual operation identity, retained for a bounded time.
+uint8 ADMISSION_PENDING=0
+uint8 ADMISSION_ACCEPTED=1
+uint8 ADMISSION_REJECTED=2
+uint8 NOT_APPLIED=0
+uint8 APPLIED_COMMAND=1
+uint8 APPLIED_READBACK=2
+uint8 RESTART_REQUIRED=3
+RequestKey request
+uint8 ingress
+uint8 admission
+uint16 opcode
+Result result
+OperationId operation
+LeaseRef lease
+uint64 lease_expiry_ms
+SettingValue actual_value
+NamedValue[<=8] actual_options
+uint8 apply_stage
+uint64 retention_deadline_ms

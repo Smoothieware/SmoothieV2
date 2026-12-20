@@ -1,0 +1,16 @@
+CommandHeader header
+string<=32 resource_id
+uint8 operation
+float64 target_celsius
+float64 tolerance_celsius
+uint32 dwell_ms
+uint32 timeout_ms
+uint8 tune_cycles
+float64 kp
+float64 ki
+float64 kd
+---
+Result result
+OperationStatus status
+---
+OperationStatus status

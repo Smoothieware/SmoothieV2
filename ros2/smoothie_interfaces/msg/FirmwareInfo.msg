@@ -1,0 +1,24 @@
+# Version and provenance identify the contract and the actual boot.
+string<=64 firmware_version
+uint16 interface_major
+uint16 interface_minor
+string<=64 schema_digest
+string<=64 source_commit
+string<=64 source_digest
+string<=32 board_variant
+string<=32 board_source
+uint8[16] boot_id
+string<=32 ros_distribution
+string<=32 agent_compatibility
+string<=32 client_compatibility
+uint16 resource_count
+uint16 publisher_capacity
+uint16 service_capacity
+uint16 request_history_capacity
+uint16 operation_history_capacity
+uint16 client_session_capacity
+uint8 machine_state
+uint8 session_state
+uint8 stop_policy
+uint32 config_generation
+uint32 registry_generation

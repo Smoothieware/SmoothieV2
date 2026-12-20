@@ -1,0 +1,57 @@
+--- a/rosidl_typesupport_microxrcedds_c/resource/msg__type_support_c.c.em
++++ b/rosidl_typesupport_microxrcedds_c/resource/msg__type_support_c.c.em
+@@ -251,11 +251,31 @@
+ @[      if isinstance(member.type, BoundedSequence)]@
+     if (size > @(member.type.maximum_size)) return false;
+ @[      end if]@
++@[      if isinstance(member.type.value_type, BoundedString)]@
++    if (size > ros_message->@(member.name).capacity || (size && ros_message->@(member.name).data == NULL)) return false;
++@[      end if]@
+     rv = ucdr_serialize_uint32_t(cdr, size);
+     for (size_t i = 0; rv && i < size; ++i) {
++@[      if isinstance(member.type.value_type, BoundedString)]@
++      uint32_t string_len = 1;
++      if (ros_message->@(member.name).data[i].data != NULL) {
++        size_t scan_size = ros_message->@(member.name).data[i].capacity;
++        if (scan_size > @(member.type.value_type.maximum_size) + 1) scan_size = @(member.type.value_type.maximum_size) + 1;
++        const char * terminator = (const char *)memchr(ros_message->@(member.name).data[i].data, '\0', scan_size);
++        if (terminator == NULL) return false;
++        string_len = (uint32_t)(terminator - ros_message->@(member.name).data[i].data) + 1;
++      } else if (ros_message->@(member.name).data[i].size != 0) {
++        return false;
++      }
++@[      else]@
+       uint32_t string_len = (ros_message->@(member.name).data[i].data == NULL) ? 0 : (uint32_t)strlen(ros_message->@(member.name).data[i].data) + 1;
++@[      end if]@
+       ros_message->@(member.name).data[i].size = (ros_message->@(member.name).data[i].data == NULL) ? 0 : string_len - 1;
++@[      if isinstance(member.type.value_type, BoundedString)]@
++      rv = ucdr_serialize_sequence_char(cdr, ros_message->@(member.name).data[i].data != NULL ? ros_message->@(member.name).data[i].data : "", string_len);
++@[      else]@
+       rv = ucdr_serialize_sequence_char(cdr, ros_message->@(member.name).data[i].data, string_len);
++@[      end if]@
+     }
+ @[      end if]@
+ @[    end if]@
+@@ -381,7 +401,7 @@
+ @[        if isinstance(member.type, BoundedSequence)]@
+     if (size > @(member.type.maximum_size)) return false;
+ @[        end if]@
+-    if(size > ros_message->@(member.name).capacity){
++    if(size > ros_message->@(member.name).capacity || (size && ros_message->@(member.name).data == NULL)){
+       return 0;
+     }
+     ros_message->@(member.name).size = size;
+@@ -390,7 +410,13 @@
+       size_t capacity = ros_message->@(member.name).data[i].capacity;
+       uint32_t string_size = 0;
+       char * data = ros_message->@(member.name).data[i].data;
++@[      if isinstance(member.type.value_type, BoundedString)]@
++      if (capacity > @(member.type.value_type.maximum_size) + 1) capacity = @(member.type.value_type.maximum_size) + 1;
++@[      end if]@
+       rv = ucdr_deserialize_sequence_char(cdr, data, capacity, &string_size);
++@[      if isinstance(member.type.value_type, BoundedString)]@
++      if (!rv || string_size == 0 || data == NULL || data[string_size - 1] != '\0' || memchr(data, '\0', string_size - 1) != NULL) return false;
++@[      end if]@
+       if (rv) {
+         ros_message->@(member.name).data[i].size = (string_size == 0) ? 0 : string_size - 1;
+       } else if(string_size > capacity){

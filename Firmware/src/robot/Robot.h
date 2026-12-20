@@ -108,7 +108,7 @@ public:
         bool compliant_seek_rate:1;
     };
 
-private:
+private: friend class MotionBinding; // micro-ROS typed motion boundary (no members added)
     static Robot *instance;
     Robot();
 

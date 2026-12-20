@@ -251,7 +251,7 @@ static void smoothie_startup(void *)
         }
 
         std::fstream fs;
-        fs.open("/sd/config.ini", std::fstream::in);
+        if(microros_hooks::enabled) { microros_hooks::recover_configuration(); } fs.open("/sd/config.ini", std::fstream::in);
         if(!fs.is_open()) {
             printf("ERROR: opening file: /sd/config.ini\n");
             // unmount sdcard
@@ -259,7 +259,7 @@ static void smoothie_startup(void *)
             break;
         }
 
-        ConfigReader cr(fs);
+        if(microros_hooks::enabled) { microros_hooks::read_configuration(fs); } ConfigReader cr(fs);
         printf("DEBUG: Starting configuration of modules from sdcard...\n");
 
         // led 2 indicates boot phase 3 starts
@@ -601,7 +601,7 @@ static void smoothie_startup(void *)
             std::string str;
             commandshell->flash_cmd(str, os);
             // we should not get here, if we did there was a problem with the flashme.bin file
-            printf("ERROR: Problem with the flashme.bin file, no update done\n");
+            printf("ERROR: Problem with the flashme.bin file, no update done\n"); if(microros_hooks::enabled) microros_hooks::firmware_update_failed();
             config_error_msg = "ERROR: There was a problem flashing the flashme.bin file, it seems to be invalid\n";
 
         } else {
@@ -613,7 +613,7 @@ static void smoothie_startup(void *)
 
     // run the command handler in this thread
     // it is in Consoles.cpp
-    command_handler();
+    if(microros_hooks::enabled) { microros_hooks::configuration_complete(ok); } command_handler();
 
     // does not return from above
 }

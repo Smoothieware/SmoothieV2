@@ -1,0 +1,14 @@
+CommandHeader header
+string<=32 coordinate_frame
+AxisTarget[<=6] targets
+float64 linear_speed
+float64 angular_speed
+uint32 max_duration_ms
+uint8 arc_direction
+float64 arc_center_x
+float64 arc_center_y
+---
+Result result
+OperationStatus status
+---
+OperationStatus status

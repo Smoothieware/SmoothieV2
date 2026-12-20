@@ -1,0 +1,14 @@
+--- a/src/error_handling.c
++++ b/src/error_handling.c
+@@ -237,7 +237,11 @@
+ rcutils_get_error_string(void)
+ {
+   if (!gtls_rcutils_error_is_set) {
++#if defined(RCUTILS_AVOID_DYNAMIC_ALLOCATION)
++    return (rcutils_error_string_t) {""};
++#else
+     return (rcutils_error_string_t) {"error not set"};  // NOLINT(readability/braces)
++#endif
+   }
+   if (!gtls_rcutils_error_string_is_formatted) {
+     __rcutils_format_error_string(&gtls_rcutils_error_string, &gtls_rcutils_error_state);

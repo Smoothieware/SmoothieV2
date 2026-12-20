@@ -124,7 +124,7 @@ class StepperMotor
         static bool get_vmot() { return vmot; }
         void set_vmot_lost() { vmot_lost= true; if(p_slave!=nullptr) p_slave->vmot_lost= true; }
 
-    private:
+    private: friend class MotorBinding; // micro-ROS typed motor boundary (no members added)
         uint32_t current_ma{0};
         uint32_t tmc_type{0};
         // TMCxxxx driver

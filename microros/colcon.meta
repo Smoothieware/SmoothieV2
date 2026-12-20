@@ -1,0 +1,77 @@
+{
+  "names": {
+    "tracetools": {
+      "cmake-args": [
+        "-DTRACETOOLS_DISABLED=ON",
+        "-DTRACETOOLS_STATUS_CHECKING_TOOL=OFF"
+      ]
+    },
+    "rosidl_typesupport": {
+      "cmake-args": [
+        "-DROSIDL_TYPESUPPORT_SINGLE_TYPESUPPORT=ON"
+      ]
+    },
+    "rcl": {
+      "cmake-args": [
+        "-DBUILD_TESTING=OFF",
+        "-DRCL_COMMAND_LINE_ENABLED=OFF",
+        "-DRCL_LOGGING_ENABLED=OFF"
+      ]
+    },
+    "rcutils": {
+      "cmake-args": [
+        "-DENABLE_TESTING=OFF",
+        "-DRCUTILS_NO_FILESYSTEM=ON",
+        "-DRCUTILS_NO_THREAD_SUPPORT=ON",
+        "-DRCUTILS_NO_64_ATOMIC=ON",
+        "-DRCUTILS_AVOID_DYNAMIC_ALLOCATION=ON",
+        "-DRCUTILS_SMOOTHIE_CLOCK_SOURCE=@SRC@/microros/port/time_smoothie.c"
+      ]
+    },
+    "microcdr": {
+      "cmake-args": [
+        "-DUCDR_PIC=OFF"
+      ]
+    },
+    "microxrcedds_client": {
+      "cmake-args": [
+        "-DUCLIENT_PIC=OFF",
+        "-DUCLIENT_PROFILE_UDP=OFF",
+        "-DUCLIENT_PROFILE_TCP=OFF",
+        "-DUCLIENT_PROFILE_DISCOVERY=OFF",
+        "-DUCLIENT_PROFILE_SERIAL=OFF",
+        "-DUCLIENT_PROFILE_CAN=OFF",
+        "-DUCLIENT_PROFILE_STREAM_FRAMING=OFF",
+        "-DUCLIENT_PROFILE_CUSTOM_TRANSPORT=ON",
+        "-DUCLIENT_CUSTOM_TRANSPORT_MTU=1024",
+        "-DUCLIENT_PROFILE_MULTITHREAD=OFF",
+        "-DUCLIENT_PROFILE_SHARED_MEMORY=OFF",
+        "-DUCLIENT_PROFILE_MATCHING=OFF",
+        "-DUCLIENT_MAX_OUTPUT_BEST_EFFORT_STREAMS=1",
+        "-DUCLIENT_MAX_OUTPUT_RELIABLE_STREAMS=1",
+        "-DUCLIENT_MAX_INPUT_BEST_EFFORT_STREAMS=1",
+        "-DUCLIENT_MAX_INPUT_RELIABLE_STREAMS=1",
+        "-DPLATFORM_NAME=FreeRTOS_Plus_TCP"
+      ]
+    },
+    "rmw_microxrcedds": {
+      "cmake-args": [
+        "-DRMW_UXRCE_TRANSPORT=custom",
+        "-DRMW_UXRCE_CREATION_MODE=bin",
+        "-DRMW_UXRCE_GRAPH=OFF",
+        "-DRMW_UXRCE_ALLOW_DYNAMIC_ALLOCATIONS=OFF",
+        "-DRMW_UXRCE_MAX_SESSIONS=1",
+        "-DRMW_UXRCE_MAX_NODES=1",
+        "-DRMW_UXRCE_MAX_PUBLISHERS=13",
+        "-DRMW_UXRCE_MAX_SUBSCRIPTIONS=0",
+        "-DRMW_UXRCE_MAX_SERVICES=26",
+        "-DRMW_UXRCE_MAX_CLIENTS=0",
+        "-DRMW_UXRCE_MAX_WAIT_SETS=1",
+        "-DRMW_UXRCE_MAX_GUARD_CONDITION=2",
+        "-DRMW_UXRCE_MAX_HISTORY=5",
+        "-DRMW_UXRCE_STREAM_HISTORY_INPUT=2",
+        "-DRMW_UXRCE_STREAM_HISTORY_OUTPUT=16"
+      ]
+    }
+  }
+}

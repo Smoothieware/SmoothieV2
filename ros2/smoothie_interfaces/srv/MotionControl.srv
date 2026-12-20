@@ -1,0 +1,20 @@
+uint8 HOLD=1
+uint8 RESUME=2
+uint8 STOP=3
+# Software fault halt is not a safety-rated emergency stop.
+uint8 FAULT_HALT=4
+# Scales the feed of G-code lines and jobs (M220); typed motion/move speeds are
+# the client's own. Allowed while moving or held.
+uint8 SET_FEED_OVERRIDE=5
+# Redefines the machine position of the listed axes without moving (G92.4) and
+# marks no axis homed. Only with an idle planner and no live operation.
+uint8 SET_POSITION=6
+CommandHeader header
+uint8 operation
+OperationId operation_id
+# SET_FEED_OVERRIDE: percent of the programmed feed, 10 to 200 (100 = as programmed).
+float64 feed_override_percent
+# SET_POSITION: one machine coordinate per axis, metres or radians.
+AxisTarget[<=6] targets
+---
+Receipt receipt

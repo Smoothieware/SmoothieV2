@@ -1,0 +1,14 @@
+uint8 EFFECTIVE=1
+uint8 PERSISTED=2
+string<=32 name
+uint8 view
+uint32 expected_generation
+---
+Result result
+uint32 generation
+SettingValue value
+string<=32 source
+bool writable
+bool restart_required
+bool persistence_supported
+NamedValue[<=8] limits

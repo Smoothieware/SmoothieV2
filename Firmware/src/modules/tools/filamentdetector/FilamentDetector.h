@@ -31,7 +31,7 @@ private:
 
     Pin *encoder_pin{0};
     Pin *bulge_pin;
-    Pin *detector_pin;
+    Pin *detector_pin; friend class InputBinding; // micro-ROS inputs/state (no members added)
     float e_last_moved{0};
     std::atomic_uint pulses{0};
     float pulses_per_mm{0};

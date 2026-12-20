@@ -506,6 +506,12 @@ static void prvIPTask( void * pvParameters )
                 ( void ) vSocketClose( ipCAST_PTR_TO_TYPE_PTR( FreeRTOS_Socket_t, xReceivedEvent.pvData ) );
                 break;
 
+            #ifdef SMOOTHIE_MICROROS
+                case eSocketCloseRequestEvent:
+                    vUdpCloseRequest( xReceivedEvent.pvData );
+                    break;
+            #endif
+
             case eStackTxEvent:
 
                 /* The network stack has generated a packet to send.  A

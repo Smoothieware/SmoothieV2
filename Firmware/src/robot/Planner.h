@@ -53,6 +53,6 @@ private:
     int planner_queue_size{32}; // setting
 
     // FIXME should really just make getters and setters or handle the set/get gcode here
-    friend Robot;
+    friend Robot; friend class SettingsBinding; // micro-ROS typed settings boundary
     friend Conveyor;
 };

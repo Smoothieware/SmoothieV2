@@ -1,0 +1,6 @@
+# Look up the original key; a lost response must not cause a new command.
+RequestKey request
+uint8[16] expected_boot_id
+---
+Result result
+RequestOutcome outcome

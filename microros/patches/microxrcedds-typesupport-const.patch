@@ -1,0 +1,43 @@
+diff --git a/rosidl_typesupport_microxrcedds_c/resource/msg__type_support_c.c.em b/rosidl_typesupport_microxrcedds_c/resource/msg__type_support_c.c.em
+index 26fb745..5e2bb5f 100644
+--- a/rosidl_typesupport_microxrcedds_c/resource/msg__type_support_c.c.em
++++ b/rosidl_typesupport_microxrcedds_c/resource/msg__type_support_c.c.em
+@@ -634,7 +634,7 @@ static size_t _@(message.structure.namespaced_type.name)__max_serialized_size()
+ @
+ @# // Collect the callback functions and provide a function to get the type support struct.
+ 
+-static message_type_support_callbacks_t __callbacks_@(message.structure.namespaced_type.name) = {
++static const message_type_support_callbacks_t __callbacks_@(message.structure.namespaced_type.name) = {
+   "@('::'.join([package_name] + list(interface_path.parents[0].parts)))",
+   "@(message.structure.namespaced_type.name)",
+   _@(message.structure.namespaced_type.name)__cdr_serialize,
+@@ -644,7 +644,7 @@ static message_type_support_callbacks_t __callbacks_@(message.structure.namespac
+   _@(message.structure.namespaced_type.name)__max_serialized_size
+ };
+ 
+-static rosidl_message_type_support_t _@(message.structure.namespaced_type.name)__type_support = {
++static const rosidl_message_type_support_t _@(message.structure.namespaced_type.name)__type_support = {
+   ROSIDL_TYPESUPPORT_MICROXRCEDDS_C__IDENTIFIER_VALUE,
+   &__callbacks_@(message.structure.namespaced_type.name),
+   get_message_typesupport_handle_function,
+diff --git a/rosidl_typesupport_microxrcedds_c/resource/srv__type_support_c.c.em b/rosidl_typesupport_microxrcedds_c/resource/srv__type_support_c.c.em
+index 657a4ca..1034674 100644
+--- a/rosidl_typesupport_microxrcedds_c/resource/srv__type_support_c.c.em
++++ b/rosidl_typesupport_microxrcedds_c/resource/srv__type_support_c.c.em
+@@ -64,14 +64,14 @@ extern "C"
+ {
+ #endif
+ 
+-static service_type_support_callbacks_t @(service.namespaced_type.name)__callbacks = {
++static const service_type_support_callbacks_t @(service.namespaced_type.name)__callbacks = {
+   "@('::'.join([package_name] + list(interface_path.parents[0].parts)))",
+   "@(service.namespaced_type.name)",
+   ROSIDL_TYPESUPPORT_INTERFACE__MESSAGE_SYMBOL_NAME(rosidl_typesupport_microxrcedds_c, @(', '.join([package_name] + list(interface_path.parents[0].parts) + [service.namespaced_type.name]))_Request),
+   ROSIDL_TYPESUPPORT_INTERFACE__MESSAGE_SYMBOL_NAME(rosidl_typesupport_microxrcedds_c, @(', '.join([package_name] + list(interface_path.parents[0].parts) + [service.namespaced_type.name]))_Response),
+ };
+ 
+-static rosidl_service_type_support_t @(service.namespaced_type.name)__handle = {
++static const rosidl_service_type_support_t @(service.namespaced_type.name)__handle = {
+   ROSIDL_TYPESUPPORT_MICROXRCEDDS_C__IDENTIFIER_VALUE,
+   &@(service.namespaced_type.name)__callbacks,
+   get_service_typesupport_handle_function,

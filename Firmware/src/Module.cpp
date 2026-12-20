@@ -19,14 +19,15 @@ Module::Module(const char* grp) : group_name(grp)
 
 Module::~Module()
 {
+    if(!added) return;
     // remove from the registry
     auto g = registry.find(group_name);
     if(g != registry.end()) {
         if(single) {
-            registry.erase(g);
-        } else {
+            if(g->second.map == nullptr && g->second.module == this) registry.erase(g);
+        } else if(g->second.map != nullptr) {
             auto i = g->second.map->find(instance_name);
-            if(i != g->second.map->end()) {
+            if(i != g->second.map->end() && i->second == this) {
                 g->second.map->erase(i);
             }
             // remove group if instances are empty as well
@@ -63,7 +64,7 @@ bool Module::add(const char* group, const char* instance)
 
         } else if(g->second.map != nullptr) {
             // add instance to existing group map
-            g->second.map->insert(instance_map_t::value_type(instance, this));
+            return g->second.map->insert(instance_map_t::value_type(instance, this)).second;
 
         } else {
             // TODO error was not a map
@@ -187,3 +188,18 @@ std::vector<std::string> Module::print_modules()
 
     return l;
 }
+
+#ifdef SMOOTHIE_MICROROS
+void ModuleInventory::for_each(visitor_t visit, void *context)
+{
+    for(auto& i : Module::registry) {
+        if(i.second.map == nullptr) {
+            visit(context, i.first.c_str(), "", i.second.module);
+            continue;
+        }
+        for(auto& j : *i.second.map) {
+            visit(context, i.first.c_str(), j.first.c_str(), j.second);
+        }
+    }
+}
+#endif

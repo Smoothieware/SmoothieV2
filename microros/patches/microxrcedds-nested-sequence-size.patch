@@ -1,0 +1,11 @@
+--- a/rosidl_typesupport_microxrcedds_c/resource/msg__type_support_c.c.em
++++ b/rosidl_typesupport_microxrcedds_c/resource/msg__type_support_c.c.em
+@@ -452,7 +452,6 @@
+         ROSIDL_TYPESUPPORT_INTERFACE__MESSAGE_SYMBOL_NAME(rosidl_typesupport_microxrcedds_c, @(', '.join(member.type.value_type.namespaced_name()))
+         )()->data))->get_serialized_size_with_initial_alignment(&ros_message->@(member.name).data[i], current_alignment);
+-      uint8_t alignment_size = (element_size < MICROXRCEDDS_PADDING) ? element_size : MICROXRCEDDS_PADDING;
+-      current_alignment += ucdr_alignment(current_alignment, alignment_size) + element_size;
++      current_alignment += element_size;
+     }
+ @[      elif isinstance(member.type.value_type, AbstractString)]@
+     const size_t sequence_size = ros_message->@(member.name).size;

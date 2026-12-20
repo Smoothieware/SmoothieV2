@@ -1,0 +1,9 @@
+CommandHeader header
+string<=32 resource_id
+string<=32 axis_id
+bool reverse
+float64 speed
+float64 max_travel
+uint32 timeout_ms
+---
+Receipt receipt

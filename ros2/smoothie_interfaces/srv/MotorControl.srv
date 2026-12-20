@@ -1,0 +1,13 @@
+uint8 ENABLE=1
+uint8 SET_CURRENT=2
+uint8 SET_MICROSTEPS=3
+uint8 SET_OPTIONS=4
+CommandHeader header
+string<=32 resource_id
+uint8 operation
+bool enabled
+float64 current_amperes
+uint16 microsteps
+NamedValue[<=8] options
+---
+Receipt receipt

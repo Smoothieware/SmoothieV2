@@ -1,0 +1,13 @@
+uint8 DIGITAL=1
+uint8 PWM=2
+string<=32 id
+uint8 kind
+bool commanded_digital
+float64 commanded_power
+float64 feedback_value
+bool feedback_valid
+uint8 owner_class
+bool local_rule_owned
+bool safe_digital
+float64 safe_power
+uint16 fault

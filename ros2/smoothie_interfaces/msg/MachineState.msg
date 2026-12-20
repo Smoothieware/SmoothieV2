@@ -1,0 +1,16 @@
+SampleStamp stamp
+uint8[16] boot_id
+uint32 config_generation
+uint32 registry_generation
+uint8 machine_state
+uint8 session_state
+uint8 owner_class
+string<=32 owner_label
+uint64 lease_expiry_ms
+OperationId active_operation
+uint8 homed_mask
+uint8 position_known_mask
+uint32[<=16] active_fault_ids
+bool control_permitted
+bool stale
+uint64 event_gap_count

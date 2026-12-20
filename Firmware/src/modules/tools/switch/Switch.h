@@ -21,10 +21,10 @@ class Switch : public Module {
         void on_halt(bool);
         virtual void in_command_ctx(bool);
         bool request(const char *key, void *value) ;
-        bool is_output() const { return !is_input; }
+        bool is_output() const { return !is_input; } friend class InputBinding; // micro-ROS inputs/state (no members added)
 
         enum OUTPUT_TYPE {NONE, SIGMADELTA, DIGITAL, HWPWM};
-        std::string get_info() const;
+        std::string get_info() const; friend class OutputBinding; // micro-ROS outputs (no members added)
 
     private:
         bool configure(ConfigReader& cr, ConfigReader::section_map_t& m);

@@ -343,11 +343,15 @@ BaseType_t xProcessReceivedUDPPacket( NetworkBufferDescriptor_t * pxNetworkBuffe
             }
         #endif /* ipconfigUSE_CALLBACKS */
 
-        #if ( ipconfigUDP_MAX_RX_PACKETS > 0U )
+        #if ( ipconfigUDP_MAX_RX_PACKETS > 0U ) || defined( SMOOTHIE_MICROROS )
             {
                 if( xReturn == pdPASS )
                 {
-                    if( listCURRENT_LIST_LENGTH( &( pxSocket->u.xUDP.xWaitingPacketsList ) ) >= pxSocket->u.xUDP.uxMaxPackets )
+                    #ifdef SMOOTHIE_MICROROS
+                        if( xUdpReceiveQueueHasCapacity( pxSocket ) == pdFALSE )
+                    #else
+                        if( listCURRENT_LIST_LENGTH( &( pxSocket->u.xUDP.xWaitingPacketsList ) ) >= pxSocket->u.xUDP.uxMaxPackets )
+                    #endif
                     {
                         FreeRTOS_debug_printf( ( "xProcessReceivedUDPPacket: buffer full %ld >= %ld port %u\n",
                                                  listCURRENT_LIST_LENGTH( &( pxSocket->u.xUDP.xWaitingPacketsList ) ),
@@ -358,7 +362,7 @@ BaseType_t xProcessReceivedUDPPacket( NetworkBufferDescriptor_t * pxNetworkBuffe
             }
         #endif /* if ( ipconfigUDP_MAX_RX_PACKETS > 0U ) */
 
-        #if ( ipconfigUSE_CALLBACKS == 1 ) || ( ipconfigUDP_MAX_RX_PACKETS > 0U )
+        #if ( ipconfigUSE_CALLBACKS == 1 ) || ( ipconfigUDP_MAX_RX_PACKETS > 0U ) || defined( SMOOTHIE_MICROROS )
             if( xReturn == pdPASS ) /*lint !e774: Boolean within 'if' always evaluates to True, depending on configuration. [MISRA 2012 Rule 14.3, required. */
         #else
             /* xReturn is still pdPASS. */

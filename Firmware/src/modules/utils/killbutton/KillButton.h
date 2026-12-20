@@ -10,7 +10,7 @@ class KillButton : public Module {
         bool configure(ConfigReader& cr);
 
     private:
-        Pin kill_button;
+        Pin kill_button; friend class InputBinding; // micro-ROS inputs/state (no members added)
         void button_tick();
 
         enum STATE {

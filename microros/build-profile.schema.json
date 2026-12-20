@@ -1,0 +1,118 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://smoothieware.org/schemas/micro-ros-build-profile-v1.json",
+  "title": "Smoothieware micro-ROS build profile",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "board",
+    "firmware_commit",
+    "compiler",
+    "mode",
+    "abi_flags",
+    "interface_digest",
+    "limits",
+    "library"
+  ],
+  "properties": {
+    "schema": {
+      "const": 1
+    },
+    "board": {
+      "const": "Prime"
+    },
+    "firmware_commit": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}$"
+    },
+    "compiler": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "banner",
+        "archive_sha256"
+      ],
+      "properties": {
+        "banner": {
+          "type": "string",
+          "minLength": 1
+        },
+        "archive_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "mode": {
+      "enum": [
+        "optimized",
+        "debug"
+      ],
+      "description": "Firmware build mode. The library is always built with library.optimization, also for debug firmware."
+    },
+    "abi_flags": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "interface_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "limits": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "services",
+        "publishers",
+        "mtu",
+        "history"
+      ],
+      "properties": {
+        "services": {
+          "type": "integer",
+          "minimum": 26
+        },
+        "publishers": {
+          "type": "integer",
+          "minimum": 13
+        },
+        "mtu": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "history": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "library": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "archive_sha256",
+        "optimization",
+        "source_archive_sha256"
+      ],
+      "properties": {
+        "archive_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "optimization": {
+          "const": "-O2"
+        },
+        "source_archive_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    }
+  }
+}

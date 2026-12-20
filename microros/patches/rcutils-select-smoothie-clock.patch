@@ -1,0 +1,16 @@
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -48,7 +48,12 @@
+   add_compile_options(-Wall -Wextra -Wconversion -Wno-sign-conversion -Wpedantic)
+ endif()
+ 
+-if(WIN32)
++if(DEFINED RCUTILS_SMOOTHIE_CLOCK_SOURCE AND NOT RCUTILS_SMOOTHIE_CLOCK_SOURCE STREQUAL "")
++  if(NOT IS_ABSOLUTE "${RCUTILS_SMOOTHIE_CLOCK_SOURCE}" OR NOT EXISTS "${RCUTILS_SMOOTHIE_CLOCK_SOURCE}")
++    message(FATAL_ERROR "RCUTILS_SMOOTHIE_CLOCK_SOURCE must name an existing absolute source file")
++  endif()
++  set(time_impl_c "${RCUTILS_SMOOTHIE_CLOCK_SOURCE}")
++elseif(WIN32)
+   set(time_impl_c src/time_win32.c)
+ else()
+   set(time_impl_c src/time_unix.c)

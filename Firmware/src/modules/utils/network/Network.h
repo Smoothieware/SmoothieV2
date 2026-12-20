@@ -3,6 +3,9 @@
 #include "Module.h"
 
 #include <string>
+#ifdef SMOOTHIE_MICROROS
+#include "NetworkState.h"
+#endif
 
 class OutputStream;
 
@@ -18,6 +21,9 @@ class Network : public Module {
         bool is_dhcp() const { return use_dhcp; }
         const char *get_ntp_server() const { return ntp_server.c_str(); }
         int get_timezone() const { return timezone; }
+#ifdef SMOOTHIE_MICROROS
+        SmoothieNetwork::Snapshot snapshot_state() const;
+#endif
 
     private:
         static Network *instance;

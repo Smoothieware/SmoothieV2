@@ -1,0 +1,289 @@
+{
+  "repositories": {
+    "host/libyaml": {
+      "type": "git",
+      "url": "https://github.com/yaml/libyaml.git",
+      "version": "2c891fc7a770e8ba2fec34fc6b545c672beb37e6"
+    },
+    "host/uncrustify": {
+      "type": "git",
+      "url": "https://github.com/uncrustify/uncrustify.git",
+      "version": "b8c95286f70ef8e0e83bd055a3a7aabb614a0781"
+    },
+    "host/agent-foonathan-memory": {
+      "type": "git",
+      "url": "https://github.com/foonathan/memory.git",
+      "version": "0f0775770fd1c506fa9c5ad566bd6ba59659db66"
+    },
+    "host/google-googletest": {
+      "type": "git",
+      "url": "https://github.com/google/googletest.git",
+      "version": "e2239ee6043f73722e7aa812a459f54a28552929"
+    },
+    "dev_ws/ament/ament_cmake": {
+      "type": "git",
+      "url": "https://github.com/ament/ament_cmake.git",
+      "version": "b465a29f21842fcfb5eb70c61a02deb9543a6299"
+    },
+    "dev_ws/ament/ament_index": {
+      "type": "git",
+      "url": "https://github.com/ament/ament_index.git",
+      "version": "2ccdcb8fd19a364fc793273b5793459207a440b9"
+    },
+    "dev_ws/ament/ament_lint": {
+      "type": "git",
+      "url": "https://github.com/ament/ament_lint.git",
+      "version": "9121ac787058642730206a52daba614f9c86b0fb"
+    },
+    "dev_ws/ament/ament_package": {
+      "type": "git",
+      "url": "https://github.com/ament/ament_package.git",
+      "version": "ee3c5eda4fbc4df2c7a135d0ac1385e4a53fa0ee"
+    },
+    "dev_ws/ament/googletest": {
+      "type": "git",
+      "url": "https://github.com/ament/googletest.git",
+      "version": "449327bfc17e58db5ce53955b8e250427909a1c8"
+    },
+    "dev_ws/ament/uncrustify_vendor": {
+      "type": "git",
+      "url": "https://github.com/ament/uncrustify_vendor.git",
+      "version": "e3492bf8846c36e8686a11f2af45f361be8a790b"
+    },
+    "dev_ws/ros2/ament_cmake_ros": {
+      "type": "git",
+      "url": "https://github.com/ros2/ament_cmake_ros.git",
+      "version": "5b77a227b940a25be5224d78d37591c8baccd756"
+    },
+    "host/Fast-CDR": {
+      "type": "git",
+      "url": "https://github.com/eProsima/Fast-CDR.git",
+      "version": "757d5e422253568c487ad97c22e44680fc1ddbaf"
+    },
+    "host/Fast-CDR-gitlink": {
+      "type": "git",
+      "url": "https://github.com/eProsima/Fast-CDR.git",
+      "version": "1bc9c919311ffce555b445560bf7ae062a4e1c72"
+    },
+    "host/Fast-DDS": {
+      "type": "git",
+      "url": "https://github.com/eProsima/Fast-DDS.git",
+      "version": "b904a7428b97da7ea2f5cab93488440bacbe3b8a"
+    },
+    "host/Micro-XRCE-DDS-Agent": {
+      "type": "git",
+      "url": "https://github.com/eProsima/Micro-XRCE-DDS-Agent.git",
+      "version": "73622810d984349b80bbac0ef55fc0b694d62222"
+    },
+    "host/Micro-XRCE-DDS-Client": {
+      "type": "git",
+      "url": "https://github.com/eProsima/Micro-XRCE-DDS-Client.git",
+      "version": "d44dc3fa0c488376e34d26ed92853f1c66dcb670"
+    },
+    "host/android-ifaddrs": {
+      "type": "git",
+      "url": "https://github.com/michalsrb/android-ifaddrs.git",
+      "version": "7b1ce82817226e481d3cda0a5d06b66ebcc211f8"
+    },
+    "host/asio": {
+      "type": "git",
+      "url": "https://github.com/chriskohlhoff/asio.git",
+      "version": "ed6aa8a13d51dfc6c00ae453fc9fb7df5d6ea963"
+    },
+    "host/foonathan_memory": {
+      "type": "git",
+      "url": "https://github.com/eProsima/memory.git",
+      "version": "1de8562aa2b8241ca3d562ddc6d1e9a5cfc07e94"
+    },
+    "host/foonathan_memory_vendor": {
+      "type": "git",
+      "url": "https://github.com/eProsima/foonathan_memory_vendor.git",
+      "version": "347cb67581e51273a612780eb256a3c134c10bae"
+    },
+    "host/micro-ROS-Agent": {
+      "type": "git",
+      "url": "https://github.com/micro-ROS/micro-ROS-Agent.git",
+      "version": "7c932329ad5591ef23942ef1962534258c16b000"
+    },
+    "host/micro_ros_setup": {
+      "type": "git",
+      "url": "https://github.com/micro-ROS/micro_ros_setup.git",
+      "version": "ed45678c6c0b567277b019f61c395add51c0783e"
+    },
+    "host/rclcpp": {
+      "type": "git",
+      "url": "https://github.com/ros2/rclcpp.git",
+      "version": "35b821a9fb1f937bfbd9c741b7e3353e101d9593"
+    },
+    "host/rmw_dds_common": {
+      "type": "git",
+      "url": "https://github.com/ros2/rmw_dds_common.git",
+      "version": "2e3ebf31850a8b05430fb44230ead2d566b8ff1d"
+    },
+    "host/rmw_fastrtps": {
+      "type": "git",
+      "url": "https://github.com/ros2/rmw_fastrtps.git",
+      "version": "6bba0a746ba362ead10585bf4f4bbc49d62e0955"
+    },
+    "host/rosidl_typesupport_fastrtps": {
+      "type": "git",
+      "url": "https://github.com/ros2/rosidl_typesupport_fastrtps.git",
+      "version": "b883555055cce17982a22172a42ef557ef40bac5"
+    },
+    "host/spdlog": {
+      "type": "git",
+      "url": "https://github.com/gabime/spdlog.git",
+      "version": "eb3220622e73a4889eee355ffa37972b3cac3df5"
+    },
+    "host/tinyxml2": {
+      "type": "git",
+      "url": "https://github.com/leethomason/tinyxml2.git",
+      "version": "8c8293ba8969a46947606a93ff0cb5a083aab47a"
+    },
+    "mcu_ws/eProsima/Micro-CDR": {
+      "type": "git",
+      "url": "https://github.com/eProsima/Micro-CDR.git",
+      "version": "ed4fd513a24a53b93d548d342cb7aa0a18716f04"
+    },
+    "mcu_ws/eProsima/Micro-XRCE-DDS-Client": {
+      "type": "git",
+      "url": "https://github.com/eProsima/Micro-XRCE-DDS-Client.git",
+      "version": "83f129a80770a09aac9e823896ecbf6a0eddf0fc"
+    },
+    "mcu_ws/extra/control_msgs": {
+      "type": "git",
+      "url": "https://github.com/ros-controls/control_msgs",
+      "version": "bafde7e613448f182694fbfe8f3189da1944bc90"
+    },
+    "mcu_ws/ros2/common_interfaces": {
+      "type": "git",
+      "url": "https://github.com/ros2/common_interfaces.git",
+      "version": "a941f14bb318d8d904505ed935ccbb97f24a70a4"
+    },
+    "mcu_ws/ros2/example_interfaces": {
+      "type": "git",
+      "url": "https://github.com/ros2/example_interfaces.git",
+      "version": "4ed406d1277df78be01a31005306d69e7592a993"
+    },
+    "mcu_ws/ros2/libyaml_vendor": {
+      "type": "git",
+      "url": "https://github.com/ros2/libyaml_vendor.git",
+      "version": "57b7deca1fa34ea95a6456c0cc08070c4ab389c2"
+    },
+    "mcu_ws/ros2/rcl": {
+      "type": "git",
+      "url": "https://github.com/ros2/rcl.git",
+      "version": "18d96c9c2b98e616324ae9a2c7701dd0b0886ff0"
+    },
+    "mcu_ws/ros2/rcl_interfaces": {
+      "type": "git",
+      "url": "https://github.com/ros2/rcl_interfaces.git",
+      "version": "7aa3caf43377ea6ad615bc1040832e2c7566bfbe"
+    },
+    "mcu_ws/ros2/rcl_logging": {
+      "type": "git",
+      "url": "https://github.com/ros2/rcl_logging.git",
+      "version": "727920c2592be6deb6983f0fe1b57cbc929cbb70"
+    },
+    "mcu_ws/ros2/rcpputils": {
+      "type": "git",
+      "url": "https://github.com/ros2/rcpputils.git",
+      "version": "67590324311ce4c60fef774205d55c93fe3cf1b6"
+    },
+    "mcu_ws/ros2/rmw": {
+      "type": "git",
+      "url": "https://github.com/ros2/rmw.git",
+      "version": "8cb94a87cf3f4049abe2d563af893517bf336930"
+    },
+    "mcu_ws/ros2/rmw_implementation": {
+      "type": "git",
+      "url": "https://github.com/ros2/rmw_implementation.git",
+      "version": "16201bff9bc198c8820cc2dfd19c1163204057c9"
+    },
+    "mcu_ws/ros2/ros2_tracing": {
+      "type": "git",
+      "url": "https://github.com/ros2/ros2_tracing.git",
+      "version": "615d3dc1ea9ce39784f36ab8bce3b362cd530a07"
+    },
+    "mcu_ws/ros2/rosidl": {
+      "type": "git",
+      "url": "https://github.com/ros2/rosidl.git",
+      "version": "9bcfabf3eddf8e63fb4332dca6da7ec6f3140d65"
+    },
+    "mcu_ws/ros2/rosidl_core": {
+      "type": "git",
+      "url": "https://github.com/ros2/rosidl_core.git",
+      "version": "c6eb22b0e77cf57b19e9c6ffd114a00749404215"
+    },
+    "mcu_ws/ros2/rosidl_dds": {
+      "type": "git",
+      "url": "https://github.com/ros2/rosidl_dds.git",
+      "version": "8d6fdb365792c81861cf1d49da2d265e91dca86d"
+    },
+    "mcu_ws/ros2/rosidl_defaults": {
+      "type": "git",
+      "url": "https://github.com/ros2/rosidl_defaults.git",
+      "version": "9749b5919add7e5960cd931ec547d45f06bd0025"
+    },
+    "mcu_ws/ros2/rosidl_dynamic_typesupport": {
+      "type": "git",
+      "url": "https://github.com/ros2/rosidl_dynamic_typesupport.git",
+      "version": "cb8c54d12c678daa70410bb0626ed8626f561e45"
+    },
+    "mcu_ws/ros2/test_interface_files": {
+      "type": "git",
+      "url": "https://github.com/ros2/test_interface_files.git",
+      "version": "1c92e082fe14f90b772d308d113e510ad2c79fb9"
+    },
+    "mcu_ws/ros2/tf2_msgs_geometry2": {
+      "type": "git",
+      "url": "https://github.com/ros2/geometry2",
+      "version": "f702874b1c8535d6a038230ab2cda0ba5d521ebd"
+    },
+    "mcu_ws/ros2/unique_identifier_msgs": {
+      "type": "git",
+      "url": "https://github.com/ros2/unique_identifier_msgs.git",
+      "version": "901599ee92c2ee949f42a5c5d821c92b3e515d69"
+    },
+    "mcu_ws/uros/micro_ros_msgs": {
+      "type": "git",
+      "url": "https://github.com/micro-ROS/micro_ros_msgs.git",
+      "version": "b1ef85201e5545d3e07b73f4628bb15836062573"
+    },
+    "mcu_ws/uros/micro_ros_utilities": {
+      "type": "git",
+      "url": "https://github.com/micro-ROS/micro_ros_utilities",
+      "version": "9f35a036f5c87595c03673598be1615ded620f6d"
+    },
+    "mcu_ws/uros/rcl": {
+      "type": "git",
+      "url": "https://github.com/micro-ROS/rcl",
+      "version": "93026ef7d1a5df3591cd04c062b6623a6ea2f32e"
+    },
+    "mcu_ws/uros/rclc": {
+      "type": "git",
+      "url": "https://github.com/ros2/rclc",
+      "version": "45ef3de567588652c7f05017a91ea29921dd6862"
+    },
+    "mcu_ws/uros/rcutils": {
+      "type": "git",
+      "url": "https://github.com/micro-ROS/rcutils",
+      "version": "c002e3c66241525a24ae6c2a35c4830761c5d280"
+    },
+    "mcu_ws/uros/rmw_microxrcedds": {
+      "type": "git",
+      "url": "https://github.com/micro-ROS/rmw-microxrcedds.git",
+      "version": "cbc4a1e60aeafd051a7c1636045653d5df425f98"
+    },
+    "mcu_ws/uros/rosidl_typesupport": {
+      "type": "git",
+      "url": "https://github.com/micro-ROS/rosidl_typesupport.git",
+      "version": "352f208e29f33d7a5e78f4aec38ac0056d9ff23e"
+    },
+    "mcu_ws/uros/rosidl_typesupport_microxrcedds": {
+      "type": "git",
+      "url": "https://github.com/micro-ROS/rosidl_typesupport_microxrcedds.git",
+      "version": "9672e11175e616bc3fb7449288d0868ab36419bf"
+    }
+  }
+}

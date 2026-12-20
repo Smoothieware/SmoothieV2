@@ -1,0 +1,392 @@
+[
+  {
+    "name": "info",
+    "kind": "service",
+    "type": "smoothie_interfaces/srv/GetInfo",
+    "access": "read",
+    "qos": "reliable",
+    "durability": "volatile",
+    "depth": null,
+    "rate_hz": null
+  },
+  {
+    "name": "capabilities",
+    "kind": "service",
+    "type": "smoothie_interfaces/srv/ListResources",
+    "access": "read",
+    "qos": "reliable",
+    "durability": "volatile",
+    "depth": null,
+    "rate_hz": null
+  },
+  {
+    "name": "requests/get",
+    "kind": "service",
+    "type": "smoothie_interfaces/srv/GetRequest",
+    "access": "read",
+    "qos": "reliable",
+    "durability": "volatile",
+    "depth": null,
+    "rate_hz": null
+  },
+  {
+    "name": "operations/get",
+    "kind": "service",
+    "type": "smoothie_interfaces/srv/GetOperation",
+    "access": "read",
+    "qos": "reliable",
+    "durability": "volatile",
+    "depth": null,
+    "rate_hz": null
+  },
+  {
+    "name": "config/get",
+    "kind": "service",
+    "type": "smoothie_interfaces/srv/GetSetting",
+    "access": "read",
+    "qos": "reliable",
+    "durability": "volatile",
+    "depth": null,
+    "rate_hz": null
+  },
+  {
+    "name": "jobs/list",
+    "kind": "service",
+    "type": "smoothie_interfaces/srv/ListJobs",
+    "access": "read",
+    "qos": "reliable",
+    "durability": "volatile",
+    "depth": null,
+    "rate_hz": null
+  },
+  {
+    "name": "control",
+    "kind": "service",
+    "type": "smoothie_interfaces/srv/Control",
+    "access": "mutate",
+    "qos": "reliable",
+    "durability": "volatile",
+    "depth": null,
+    "rate_hz": null
+  },
+  {
+    "name": "lifecycle",
+    "kind": "service",
+    "type": "smoothie_interfaces/srv/SetLifecycle",
+    "access": "mutate",
+    "qos": "reliable",
+    "durability": "volatile",
+    "depth": null,
+    "rate_hz": null
+  },
+  {
+    "name": "faults/control",
+    "kind": "service",
+    "type": "smoothie_interfaces/srv/FaultControl",
+    "access": "mutate",
+    "qos": "reliable",
+    "durability": "volatile",
+    "depth": null,
+    "rate_hz": null
+  },
+  {
+    "name": "motion/move",
+    "kind": "service",
+    "type": "smoothie_interfaces/srv/Move",
+    "access": "mutate",
+    "qos": "reliable",
+    "durability": "volatile",
+    "depth": null,
+    "rate_hz": null
+  },
+  {
+    "name": "motion/home",
+    "kind": "service",
+    "type": "smoothie_interfaces/srv/Home",
+    "access": "mutate",
+    "qos": "reliable",
+    "durability": "volatile",
+    "depth": null,
+    "rate_hz": null
+  },
+  {
+    "name": "motion/control",
+    "kind": "service",
+    "type": "smoothie_interfaces/srv/MotionControl",
+    "access": "mutate",
+    "qos": "reliable",
+    "durability": "volatile",
+    "depth": null,
+    "rate_hz": null
+  },
+  {
+    "name": "motors/control",
+    "kind": "service",
+    "type": "smoothie_interfaces/srv/MotorControl",
+    "access": "mutate",
+    "qos": "reliable",
+    "durability": "volatile",
+    "depth": null,
+    "rate_hz": null
+  },
+  {
+    "name": "heaters/control",
+    "kind": "service",
+    "type": "smoothie_interfaces/srv/HeaterControl",
+    "access": "mutate",
+    "qos": "reliable",
+    "durability": "volatile",
+    "depth": null,
+    "rate_hz": null
+  },
+  {
+    "name": "probe/run",
+    "kind": "service",
+    "type": "smoothie_interfaces/srv/Probe",
+    "access": "mutate",
+    "qos": "reliable",
+    "durability": "volatile",
+    "depth": null,
+    "rate_hz": null
+  },
+  {
+    "name": "bed_level/run",
+    "kind": "service",
+    "type": "smoothie_interfaces/srv/Level",
+    "access": "mutate",
+    "qos": "reliable",
+    "durability": "volatile",
+    "depth": null,
+    "rate_hz": null
+  },
+  {
+    "name": "outputs/control",
+    "kind": "service",
+    "type": "smoothie_interfaces/srv/OutputControl",
+    "access": "mutate",
+    "qos": "reliable",
+    "durability": "volatile",
+    "depth": null,
+    "rate_hz": null
+  },
+  {
+    "name": "gpio",
+    "kind": "service",
+    "type": "smoothie_interfaces/srv/Gpio",
+    "access": "mixed",
+    "qos": "reliable",
+    "durability": "volatile",
+    "depth": null,
+    "rate_hz": null
+  },
+  {
+    "name": "extruders/control",
+    "kind": "service",
+    "type": "smoothie_interfaces/srv/ExtruderControl",
+    "access": "mutate",
+    "qos": "reliable",
+    "durability": "volatile",
+    "depth": null,
+    "rate_hz": null
+  },
+  {
+    "name": "tools/control",
+    "kind": "service",
+    "type": "smoothie_interfaces/srv/ToolControl",
+    "access": "mutate",
+    "qos": "reliable",
+    "durability": "volatile",
+    "depth": null,
+    "rate_hz": null
+  },
+  {
+    "name": "cycles/run",
+    "kind": "service",
+    "type": "smoothie_interfaces/srv/RunCycle",
+    "access": "mutate",
+    "qos": "reliable",
+    "durability": "volatile",
+    "depth": null,
+    "rate_hz": null
+  },
+  {
+    "name": "jobs/control",
+    "kind": "service",
+    "type": "smoothie_interfaces/srv/JobControl",
+    "access": "mutate",
+    "qos": "reliable",
+    "durability": "volatile",
+    "depth": null,
+    "rate_hz": null
+  },
+  {
+    "name": "config/set",
+    "kind": "service",
+    "type": "smoothie_interfaces/srv/SetSetting",
+    "access": "mutate",
+    "qos": "reliable",
+    "durability": "volatile",
+    "depth": null,
+    "rate_hz": null
+  },
+  {
+    "name": "config/save",
+    "kind": "service",
+    "type": "smoothie_interfaces/srv/SaveSettings",
+    "access": "mutate",
+    "qos": "reliable",
+    "durability": "volatile",
+    "depth": null,
+    "rate_hz": null
+  },
+  {
+    "name": "gcode/send",
+    "kind": "service",
+    "type": "smoothie_interfaces/srv/SendGcode",
+    "access": "mutate",
+    "qos": "reliable",
+    "durability": "volatile",
+    "depth": null,
+    "rate_hz": null
+  },
+  {
+    "name": "operations/cancel",
+    "kind": "service",
+    "type": "smoothie_interfaces/srv/CancelOperation",
+    "access": "mutate",
+    "qos": "reliable",
+    "durability": "volatile",
+    "depth": null,
+    "rate_hz": null
+  },
+  {
+    "name": "state",
+    "kind": "publisher",
+    "type": "smoothie_interfaces/msg/MachineState",
+    "access": "observe",
+    "qos": "reliable",
+    "durability": "volatile",
+    "depth": 1,
+    "rate_hz": 1
+  },
+  {
+    "name": "motion/state",
+    "kind": "publisher",
+    "type": "smoothie_interfaces/msg/MotionState",
+    "access": "observe",
+    "qos": "best_effort",
+    "durability": "volatile",
+    "depth": 1,
+    "rate_hz": 20
+  },
+  {
+    "name": "joint_states",
+    "kind": "publisher",
+    "type": "sensor_msgs/msg/JointState",
+    "access": "observe",
+    "qos": "best_effort",
+    "durability": "volatile",
+    "depth": 1,
+    "rate_hz": 20
+  },
+  {
+    "name": "joint_quality",
+    "kind": "publisher",
+    "type": "smoothie_interfaces/msg/JointQuality",
+    "access": "observe",
+    "qos": "best_effort",
+    "durability": "volatile",
+    "depth": 1,
+    "rate_hz": 20
+  },
+  {
+    "name": "motors/state",
+    "kind": "publisher",
+    "type": "smoothie_interfaces/msg/MotorStateArray",
+    "access": "observe",
+    "qos": "best_effort",
+    "durability": "volatile",
+    "depth": 1,
+    "rate_hz": 10
+  },
+  {
+    "name": "temperatures/state",
+    "kind": "publisher",
+    "type": "smoothie_interfaces/msg/TemperatureStateArray",
+    "access": "observe",
+    "qos": "best_effort",
+    "durability": "volatile",
+    "depth": 1,
+    "rate_hz": 5
+  },
+  {
+    "name": "inputs/state",
+    "kind": "publisher",
+    "type": "smoothie_interfaces/msg/InputStateArray",
+    "access": "observe",
+    "qos": "best_effort",
+    "durability": "volatile",
+    "depth": 1,
+    "rate_hz": 10
+  },
+  {
+    "name": "outputs/state",
+    "kind": "publisher",
+    "type": "smoothie_interfaces/msg/OutputStateArray",
+    "access": "observe",
+    "qos": "best_effort",
+    "durability": "volatile",
+    "depth": 1,
+    "rate_hz": 10
+  },
+  {
+    "name": "tools/state",
+    "kind": "publisher",
+    "type": "smoothie_interfaces/msg/ToolStateArray",
+    "access": "observe",
+    "qos": "best_effort",
+    "durability": "volatile",
+    "depth": 1,
+    "rate_hz": 10
+  },
+  {
+    "name": "voltage/state",
+    "kind": "publisher",
+    "type": "smoothie_interfaces/msg/VoltageStateArray",
+    "access": "observe",
+    "qos": "best_effort",
+    "durability": "volatile",
+    "depth": 1,
+    "rate_hz": 5
+  },
+  {
+    "name": "jobs/state",
+    "kind": "publisher",
+    "type": "smoothie_interfaces/msg/JobState",
+    "access": "observe",
+    "qos": "reliable",
+    "durability": "volatile",
+    "depth": 1,
+    "rate_hz": 2
+  },
+  {
+    "name": "operations/events",
+    "kind": "publisher",
+    "type": "smoothie_interfaces/msg/OperationEvent",
+    "access": "observe",
+    "qos": "reliable",
+    "durability": "volatile",
+    "depth": 8,
+    "rate_hz": null
+  },
+  {
+    "name": "diagnostics",
+    "kind": "publisher",
+    "type": "diagnostic_msgs/msg/DiagnosticArray",
+    "access": "observe",
+    "qos": "reliable",
+    "durability": "volatile",
+    "depth": 1,
+    "rate_hz": 1
+  }
+]

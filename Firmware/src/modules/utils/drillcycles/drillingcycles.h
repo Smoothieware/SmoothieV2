@@ -41,5 +41,5 @@ class Drillingcycles : public Module
         float sticky_q;     // depth increment
         float sticky_p;     // dwell pause
 
-        int   dwell_units;  // units for dwell
+        int   dwell_units; friend class ToolBinding; // units for dwell
 };

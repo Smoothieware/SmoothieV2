@@ -1,0 +1,15 @@
+--- a/rosidl_typesupport_microxrcedds_c/resource/msg__type_support_c.c.em
++++ b/rosidl_typesupport_microxrcedds_c/resource/msg__type_support_c.c.em
+@@ -568,6 +568,12 @@
+       current_alignment += max_serialized_size_@('__'.join(member.type.value_type.namespaced_name()))(&element_bounded, current_alignment);
+       *full_bounded = *full_bounded && element_bounded;
+     }
++@[      elif isinstance(member.type.value_type, BoundedString)]@
++    current_alignment += ucdr_alignment(current_alignment, MICROXRCEDDS_PADDING) + MICROXRCEDDS_PADDING;
++    for (size_t i = 0; i < @(member.type.maximum_size); ++i) {
++      current_alignment += ucdr_alignment(current_alignment, MICROXRCEDDS_PADDING) + MICROXRCEDDS_PADDING;
++      current_alignment += @(member.type.value_type.maximum_size) + 1;
++    }
+ @[      else]@
+     *full_bounded = false;
+ @[      end if]@
