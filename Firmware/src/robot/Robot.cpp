@@ -1114,6 +1114,7 @@ bool Robot::handle_gcodes(GCode& gcode, OutputStream& os)
             current_wcs = gcode.get_code() - 54;
             if(gcode.get_code() == 59 && gcode.get_subcode() > 0) {
                 current_wcs += gcode.get_subcode();
+                // FIXME rather than set it to MAX_WCS-1 return error but need to set current_wcs to what it was
                 if(current_wcs >= MAX_WCS) current_wcs = MAX_WCS - 1;
             }
             break;
@@ -2241,7 +2242,9 @@ bool Robot::append_arc(GCode &  gcode, const float target[], const float offset[
 
     // initialize linear travel for ABC
 #if MAX_ROBOT_ACTUATORS > 3
-    float abc_travel[n_motors - 3];
+    int arrsize = n_motors - 3;
+    if(arrsize < 0) arrsize= 0;
+    float abc_travel[arrsize];
     for (int i = A_AXIS; i < n_motors; i++) {
         abc_travel[i - 3] = target[i] - this->machine_position[i];
     }
@@ -2280,8 +2283,8 @@ bool Robot::append_arc(GCode &  gcode, const float target[], const float offset[
     float theta_per_segment = angular_travel / segments;
     float linear_per_segment = linear_travel / segments;
 #if MAX_ROBOT_ACTUATORS > 3
-    float abc_per_segment[n_motors - 3];
-    for (int i = 0; i < n_motors - 3; i++) {
+    float abc_per_segment[arrsize];
+    for (int i = 0; i < arrsize; i++) {
         abc_per_segment[i] = abc_travel[i] / segments;
     }
 #endif
